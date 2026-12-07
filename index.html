@@ -814,7 +814,9 @@ body.light .suggestions button {
 </div>
 
 <script>
-const API_URL = "http://localhost:8080/api/chat";
+
+// IMPORTANT: Public Render backend URL
+const API_URL = "https://naveen-ai-backend.onrender.com/api/chat";
 
 async function sendMessage() {
 
@@ -855,18 +857,21 @@ async function sendMessage() {
             })
         });
 
-        if (!response.ok) {
-            throw new Error("Backend error: " + response.status);
-        }
-
         const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.reply || "Backend error: " + response.status
+            );
+        }
 
         loading.textContent = data.reply || "No reply received.";
 
     } catch (error) {
 
         loading.textContent =
-            "Unable to connect to Naveen AI backend. Check that Spring Boot is running on port 8080.";
+            "Unable to connect to Naveen AI. " +
+            (error.message || "Please try again.");
 
         console.error("Naveen AI Error:", error);
 
@@ -962,6 +967,7 @@ document.getElementById("userInput").addEventListener("keydown", function(event)
     }
 
 });
+
 </script>
 
 </body>
