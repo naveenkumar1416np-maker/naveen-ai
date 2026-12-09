@@ -387,6 +387,23 @@ button {
     color: #76647f;
 }
 
+.language-select {
+    max-width: 112px;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(12,8,20,.55);
+    color: #e8dcef;
+    font-family: inherit;
+    font-size: 11px;
+    outline: none;
+}
+
+.language-select option {
+    background: #24172f;
+    color: #fff;
+}
+
 .mic,
 .send {
     width: 37px;
@@ -634,23 +651,48 @@ body.light .suggestions button {
     }
 
     .content {
-        padding: 20px 12px;
+        padding: 16px 12px;
+        justify-content: flex-start;
+        min-height: 0;
+        overflow-y: auto;
+        gap: 12px;
     }
 
     .welcome {
-        margin: auto 0 25px;
+        margin: 12px 0 16px;
+        flex-shrink: 0;
     }
 
     .welcome h1 {
         font-size: 21px;
     }
 
+    /* Keep the mobile chat area clear; these shortcuts remain available
+       from the sidebar workspace menu. */
     .feature-cards {
-        grid-template-columns: 1fr;
+        display: none;
     }
 
-    .feature-card {
-        min-height: 115px;
+    .messages {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+        margin-bottom: 8px;
+    }
+
+    .message {
+        max-width: 94%;
+        font-size: 13px;
+    }
+
+    .composer {
+        flex-shrink: 0;
+    }
+
+    .disclaimer {
+        flex-shrink: 0;
+        margin: 2px 0 6px;
     }
 
     .tools {
@@ -661,94 +703,16 @@ body.light .suggestions button {
         font-size: 10px;
     }
 
+    .language-select {
+        max-width: 82px;
+        padding: 7px 5px;
+        font-size: 10px;
+    }
+
     .composer {
         padding: 13px;
     }
 }
-
-.mobile-menu-btn{display:none;align-items:center;justify-content:center;width:40px;height:40px;flex:0 0 40px;border:1px solid var(--border);border-radius:12px;background:rgba(10,8,16,.65);color:white;font-size:20px;cursor:pointer}
-.sidebar-backdrop{display:none}
-.message{overflow-wrap:anywhere;word-break:break-word}
-@media(max-width:650px){
- html,body{width:100%;min-height:100%;overflow:hidden}
- body{min-height:100dvh}
- .app{width:100%;max-width:none;height:100dvh;min-height:100dvh;margin:0;border:0;border-radius:0;overflow:hidden}
- .sidebar{position:fixed;z-index:1002;inset:0 auto 0 0;width:min(285px,82vw);min-width:0;height:100dvh;padding:20px 16px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s ease;box-shadow:18px 0 45px rgba(0,0,0,.35)}
- .sidebar.mobile-open{transform:translateX(0)}
- .sidebar .brand{flex-direction:row;margin-bottom:28px}
- .sidebar .brand h2,.sidebar .collapse,.sidebar .section-label,.sidebar .nav button span,.sidebar .upgrade,.sidebar .profile{display:initial}
- .sidebar .brand h2{font-size:19px}
- .sidebar .collapse{display:block}
- .sidebar .new-chat{width:100%;font-size:14px;text-align:left;padding:13px}
- .sidebar .new-chat::after{content:none}
- .sidebar .nav button{width:100%;text-align:left;font-size:14px;padding:12px 10px}
- .sidebar .nav button span{margin-left:10px}
- .sidebar .line{margin:18px 0}
- .sidebar-backdrop.visible{display:block;position:fixed;z-index:1001;inset:0;background:rgba(5,3,10,.58);backdrop-filter:blur(3px)}
- .main{width:100%;min-width:0;height:100%}
- .topbar{height:auto;min-height:66px;flex:0 0 auto;gap:9px;padding:10px 12px}
- .mobile-menu-btn{display:inline-flex}
- .model-btn{min-width:0;padding:10px 12px;font-size:12px;white-space:nowrap}
- .top-actions{min-width:0;gap:6px}
- .top-actions button{padding:9px 10px;font-size:11px;white-space:nowrap}
- .top-actions button:nth-child(1),.top-actions button:nth-child(2){font-size:0}
- .top-actions button:nth-child(1)::after{content:"⚙";font-size:15px}
- .top-actions button:nth-child(2)::after{content:"↗";font-size:15px}
- .content{width:100%;min-height:0;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;padding:22px 14px calc(24px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
- .welcome{flex:0 0 auto;margin:10px 0 22px}
- .orb{width:62px;height:62px;margin-bottom:17px}
- .orb-inner{font-size:25px}
- .welcome h1{font-size:clamp(20px,5.5vw,25px);line-height:1.3;letter-spacing:-.5px}
- .welcome p{font-size:12px;line-height:1.6;padding:0 8px}
- .suggestions{flex:0 0 auto;gap:8px;margin-bottom:14px}
- .suggestions button{padding:10px 12px;font-size:11px}
- .messages{width:100%;max-height:none;overflow:visible;flex:0 0 auto;gap:12px;margin-bottom:14px}
- .message{max-width:94%;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.65}
- .composer{flex:0 0 auto;width:100%;padding:12px;border-radius:19px}
- .composer textarea{min-height:58px;max-height:150px;resize:vertical;font-size:14px}
- .composer-footer{gap:8px}
- .tools,.send-tools{gap:8px}
- .tools button{font-size:10px;white-space:nowrap}
- .mic,.send{width:38px;height:38px;flex:0 0 38px}
- .disclaimer{flex:0 0 auto;font-size:10px;line-height:1.5;margin:10px 4px 16px}
- .feature-cards{width:100%;grid-template-columns:1fr;gap:11px;margin-top:2px}
- .feature-card{min-height:0;padding:16px}
- .card-top{margin-bottom:14px}
- .feature-card h3{font-size:14px}
- .feature-card p{font-size:12px;line-height:1.6}
-}
-@media(max-width:380px){
- .topbar{gap:6px;padding-inline:8px}
- .mobile-menu-btn{width:36px;height:36px;flex-basis:36px}
- .model-btn{padding:9px 8px;font-size:11px}
- .top-actions{gap:4px}
- .top-actions button{padding:8px}
- .content{padding-inline:11px}
- .tools{gap:5px}
- .tools button{font-size:9px}
-}
-
-
-/* Naveen AI workspace pages */
-.workspace-page{width:100%;max-width:1000px;margin:0 auto;padding:8px 0 28px}
-.workspace-head{margin-bottom:22px}
-.workspace-head h1{font-size:clamp(24px,3vw,34px);font-weight:600;margin-bottom:8px}
-.workspace-head p{color:var(--muted);font-size:13px;line-height:1.6}
-.workspace-panel{background:rgba(12,8,19,.55);border:1px solid var(--border);border-radius:18px;padding:20px;margin:14px 0}
-.workspace-panel h3{font-size:15px;margin-bottom:12px}
-.workspace-input,.workspace-page textarea,.workspace-page select{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:11px;background:rgba(0,0,0,.22);color:var(--text);font:inherit;outline:none;margin:7px 0 12px}
-.workspace-page textarea{min-height:120px;resize:vertical}
-.workspace-primary,.workspace-secondary,.workspace-item button{padding:11px 15px;border:1px solid var(--border);border-radius:10px;background:linear-gradient(135deg,#c66bfa,#7439b6);color:white;cursor:pointer;margin:4px 5px 4px 0}
-.workspace-secondary,.workspace-item button{background:rgba(255,255,255,.09)}
-.workspace-result{white-space:pre-wrap;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
-.workspace-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
-.workspace-item{padding:15px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.05);margin:8px 0}
-.workspace-item strong{display:block;margin-bottom:6px}
-.workspace-muted{color:var(--muted);font-size:12px}
-body.light .workspace-panel,body.light .workspace-item{background:rgba(238,228,247,.8);color:#30223b}
-body.light .workspace-input,body.light .workspace-page textarea,body.light .workspace-page select{background:#fff;color:#30223b}
-@media(max-width:650px){.workspace-panel{padding:15px}.workspace-head h1{font-size:25px}}
-
 </style>
 </head>
 
@@ -801,13 +765,9 @@ body.light .workspace-input,body.light .workspace-page textarea,body.light .work
 
     </aside>
 
-    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileMenu()"></div>
-
     <main class="main">
 
         <header class="topbar">
-
-            <button class="mobile-menu-btn" id="mobileMenuButton" aria-label="Open navigation menu" aria-expanded="false" onclick="toggleMobileMenu()">☰</button>
 
             <button class="model-btn" onclick="showSection('Model Selection')">
                 ✦ Naveen AI <span>⌄</span>
@@ -821,7 +781,7 @@ body.light .workspace-input,body.light .workspace-page textarea,body.light .work
 
         </header>
 
-        <section class="content" id="mainContent">
+        <section class="content">
 
             <div class="welcome" id="welcome">
                 <div class="orb">
@@ -849,6 +809,11 @@ body.light .workspace-input,body.light .workspace-page textarea,body.light .work
                 <div class="composer-footer">
 
                     <div class="tools">
+                        <select id="languageSelect" class="language-select" aria-label="Response language" title="Choose response language">
+                            <option value="English">English</option>
+                            <option value="Hindi">हिन्दी</option>
+                            <option value="Tamil">தமிழ்</option>
+                        </select>
                         <button onclick="showSection('Attach')">↗ Attach</button>
                         <span>|</span>
                         <button onclick="showSection('Settings')">☷ Settings</button>
@@ -939,7 +904,9 @@ async function sendMessage() {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                message: text
+                message: "Please reply in " +
+                    document.getElementById("languageSelect").value +
+                    ". Keep the answer clear and natural.\n\nUser message: " + text
             })
         });
 
@@ -950,11 +917,6 @@ async function sendMessage() {
         const data = await response.json();
 
         loading.textContent = data.reply || "No reply received.";
-        if(localStorage.getItem("naveenAISaveChats")!=="false"){
-            const transcript=[...messages.querySelectorAll(".message")].map(m=>({sender:m.classList.contains("user-message")?"user":"assistant",text:m.textContent}));
-            chatHistory.unshift({title:text.slice(0,48),preview:(data.reply||"").slice(0,110),messages:transcript,created:Date.now(),archived:false});
-            chatHistory=chatHistory.slice(0,50);persistChats();
-        }
 
     } catch (error) {
 
@@ -1010,153 +972,14 @@ function toggleTheme() {
     document.body.classList.toggle("light");
 }
 
-
-let activeWorkspace = "Chat";
-let currentProjectName = "";
-let chatHistory = JSON.parse(localStorage.getItem("naveenAIChats") || "[]");
-let projectList = JSON.parse(localStorage.getItem("naveenAIProjects") || "[]");
-
-function persistChats(){ localStorage.setItem("naveenAIChats", JSON.stringify(chatHistory)); }
-function persistProjects(){ localStorage.setItem("naveenAIProjects", JSON.stringify(projectList)); }
-
 function showSection(section) {
-    closeMobileMenu();
-    activeWorkspace = section;
-    const content = document.getElementById("mainContent");
-    const chatView = ["Chat","Archived"].includes(section);
-    if (chatView) {
-        content.querySelectorAll(".welcome,.messages,.suggestions,.composer,.disclaimer,.feature-cards").forEach(el => el.style.display = "");
-        if(section === "Archived") renderLibrary(true);
-        else {
-            const library = document.getElementById("workspacePage");
-            if(library) library.remove();
-        }
-        setActiveNav(section);
-        return;
-    }
-    content.querySelectorAll(".welcome,.messages,.suggestions,.composer,.disclaimer,.feature-cards").forEach(el => el.style.display = "none");
-    let page = document.getElementById("workspacePage");
-    if(!page){ page=document.createElement("div"); page.id="workspacePage"; page.className="workspace-page"; content.appendChild(page); }
-    setActiveNav(section);
-    renderWorkspace(section, page);
-}
-function setActiveNav(section){
-    document.querySelectorAll(".nav button").forEach(b=>{
-        b.classList.toggle("active", b.textContent.trim().toLowerCase().includes(section.toLowerCase().split(" ")[0]));
-    });
-}
-function workspaceShell(title, desc, body){
-    return `<div class="workspace-head"><h1>${escapeHTML(title)}</h1><p>${escapeHTML(desc)}</p></div>${body}`;
-}
-function escapeHTML(value){
-    return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function renderWorkspace(section,page){
-    let body="";
-    if(section==="New Project"){
-        body=`<div class="workspace-panel"><h3>Create a project</h3><input class="workspace-input" id="projectName" placeholder="Project name"><textarea id="projectDescription" placeholder="What are you building?"></textarea><button class="workspace-primary" onclick="createProject()">＋ Create project</button></div><div class="workspace-panel"><h3>Your projects</h3><div id="projectList"></div></div>`;
-        page.innerHTML=workspaceShell("New Project","Organize your work into projects.",body); renderProjects();
-    } else if(section==="Library"){
-        page.innerHTML=workspaceShell("Library","Your saved chat history on this browser.",`<div class="workspace-panel"><div id="libraryList"></div></div>`);
-        renderLibrary(false);
-    } else if(section==="Image Generator"){
-        body=`<div class="workspace-panel"><h3>Build an image prompt</h3><p class="workspace-muted">Describe the image you want. Naveen AI can help write a detailed prompt; image rendering is not connected yet.</p><textarea id="toolInput" placeholder="A futuristic city floating above the clouds..."></textarea><button class="workspace-primary" onclick="runWorkspacePrompt('image')">Create image prompt</button><div id="toolResult" class="workspace-result"></div></div>`;
-        page.innerHTML=workspaceShell("Image Prompt Studio","Turn an idea into a detailed prompt for an image generator.",body);
-    } else if(section==="Presentation" || section==="AI Presentation"){
-        body=`<div class="workspace-panel"><h3>Presentation details</h3><input class="workspace-input" id="slideTopic" placeholder="Presentation topic"><input class="workspace-input" id="slideCount" type="number" min="3" max="30" value="8" placeholder="Number of slides"><textarea id="slideNotes" placeholder="Audience, key points, style..."></textarea><button class="workspace-primary" onclick="runWorkspacePrompt('presentation')">Generate slide outline</button><div id="toolResult" class="workspace-result"></div></div>`;
-        page.innerHTML=workspaceShell("AI Presentation","Generate a structured slide outline using Naveen AI.",body);
-    } else if(section==="Research"){
-        body=`<div class="workspace-panel"><h3>Research question</h3><textarea id="toolInput" placeholder="Enter a topic or research question..."></textarea><button class="workspace-primary" onclick="runWorkspacePrompt('research')">Start research</button><div id="toolResult" class="workspace-result"></div></div>`;
-        page.innerHTML=workspaceShell("Research Assistant","Ask for an organized explanation, overview, and research plan.",body);
-    } else if(section==="Code Assistant" || section==="Dev Assistant"){
-        body=`<div class="workspace-panel"><h3>What do you want to build?</h3><select id="codeLanguage" class="workspace-input"><option>Java</option><option>Python</option><option>JavaScript</option><option>C</option><option>C++</option><option>HTML/CSS</option><option>SQL</option></select><textarea id="toolInput" placeholder="Describe the coding task or paste your code..."></textarea><button class="workspace-primary" onclick="runWorkspacePrompt('code')">Ask Code Assistant</button><div id="toolResult" class="workspace-result"></div></div>`;
-        page.innerHTML=workspaceShell("Code Assistant","Get explanations, debugging help, and code examples.",body);
-    } else if(section==="Configuration" || section==="Settings" || section==="Options"){
-        body=`<div class="workspace-panel"><h3>Appearance</h3><p class="workspace-muted">Choose the interface theme.</p><button class="workspace-secondary" onclick="toggleTheme()">Toggle light / dark theme</button><h3 style="margin-top:20px">Chat settings</h3><label><input type="checkbox" id="saveChats" checked> Save chat history on this device</label><p class="workspace-muted">Your chats and projects are stored in this browser only.</p><button class="workspace-primary" onclick="saveConfiguration()">Save settings</button><div id="settingsResult" class="workspace-muted"></div></div>`;
-        page.innerHTML=workspaceShell("Configuration","Manage your local Naveen AI preferences.",body);
-        document.getElementById("saveChats").checked=localStorage.getItem("naveenAISaveChats")!=="false";
-    } else if(section==="Export"){
-        body=`<div class="workspace-panel"><h3>Export conversation</h3><p class="workspace-muted">Download the current chat as a text file.</p><button class="workspace-primary" onclick="exportChat()">Download chat (.txt)</button></div>`;
-        page.innerHTML=workspaceShell("Export","Save a copy of your current conversation.",body);
-    } else if(section==="Attach"){
-        body=`<div class="workspace-panel"><h3>Attach a file</h3><input class="workspace-input" type="file" id="localAttachment"><p class="workspace-muted">File selection is local to this browser. Upload-based AI reading is not connected yet.</p></div>`;
-        page.innerHTML=workspaceShell("Attachments","Choose a local file.",body);
-    } else if(section==="Premium" || section==="Model Selection"){
-        body=`<div class="workspace-panel"><h3>Naveen AI</h3><p>This workspace currently uses the connected chat model. Premium billing and model switching are not configured.</p><button class="workspace-secondary" onclick="showSection('Chat')">Back to Chat</button></div>`;
-        page.innerHTML=workspaceShell(section,"Workspace information",body);
-    } else {
-        page.innerHTML=workspaceShell(section,"Workspace tools",`<div class="workspace-panel"><p>This section is not configured yet.</p><button class="workspace-primary" onclick="showSection('Chat')">Back to Chat</button></div>`);
-    }
-}
-async function runWorkspacePrompt(kind){
-    const result=document.getElementById("toolResult");
-    let prompt="";
-    if(kind==="presentation"){
-        const topic=document.getElementById("slideTopic").value.trim();
-        if(!topic){result.textContent="Please enter a presentation topic.";return;}
-        prompt=`Create a presentation outline with ${document.getElementById("slideCount").value||8} slides about: ${topic}. Extra notes: ${document.getElementById("slideNotes").value}. Give slide titles and concise bullet points.`;
-    } else {
-        const value=document.getElementById("toolInput").value.trim();
-        if(!value){result.textContent="Please enter your request first.";return;}
-        if(kind==="image") prompt=`Create a detailed image-generation prompt from this idea. Include subject, setting, composition, lighting, colors, and style. Do not claim to render an image. Idea: ${value}`;
-        if(kind==="research") prompt=`Help me research this topic. Give an overview, key questions, important subtopics, and a suggested research plan. Be clear about facts that need verification. Topic: ${value}`;
-        if(kind==="code") prompt=`Act as a beginner-friendly ${document.getElementById("codeLanguage").value} coding assistant. Explain the solution and provide code for: ${value}`;
-    }
-    result.textContent="Naveen AI is thinking...";
-    try{
-        const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:prompt})});
-        if(!response.ok) throw new Error("Backend error "+response.status);
-        const data=await response.json();
-        result.textContent=data.reply||"No reply received.";
-    }catch(e){result.textContent="Unable to connect to Naveen AI. Please try again.";console.error(e);}
-}
-function createProject(){
-    const name=document.getElementById("projectName").value.trim();
-    const description=document.getElementById("projectDescription").value.trim();
-    if(!name){alert("Enter a project name.");return;}
-    projectList.unshift({name,description,created:new Date().toLocaleString()});
-    persistProjects();renderProjects();
-    document.getElementById("projectName").value="";document.getElementById("projectDescription").value="";
-}
-function renderProjects(){
-    const list=document.getElementById("projectList");if(!list)return;
-    list.innerHTML=projectList.length?projectList.map((p,i)=>`<div class="workspace-item"><strong>${escapeHTML(p.name)}</strong><p class="workspace-muted">${escapeHTML(p.description||"No description")}</p><p class="workspace-muted">${escapeHTML(p.created||"")}</p><button onclick="deleteProject(${i})">Delete</button></div>`).join(""):"<p class='workspace-muted'>No projects yet. Create your first project above.</p>";
-}
-function deleteProject(index){projectList.splice(index,1);persistProjects();renderProjects();}
-function renderLibrary(archivedOnly){
-    let page=document.getElementById("workspacePage");
-    if(!page){page=document.createElement("div");page.id="workspacePage";page.className="workspace-page";document.getElementById("mainContent").appendChild(page);}
-    const entries=archivedOnly?chatHistory.filter(x=>x.archived):chatHistory;
-    const target=document.getElementById("libraryList")||page;
-    target.innerHTML=entries.length?entries.map((c,i)=>`<div class="workspace-item"><strong>${escapeHTML(c.title||"Chat")}</strong><p class="workspace-muted">${escapeHTML(c.preview||"Saved conversation")}</p><button onclick="restoreSavedChat(${i},${archivedOnly})">Open</button>${archivedOnly?"":`<button onclick="archiveSavedChat(${i})">Archive</button>`}</div>`).join(""):"<p class='workspace-muted'>No saved chats yet. Start chatting to add conversations here.</p>";
-}
-function archiveSavedChat(index){if(chatHistory[index]){chatHistory[index].archived=true;persistChats();renderLibrary(false);}}
-function restoreSavedChat(index,archivedOnly){const items=archivedOnly?chatHistory.filter(x=>x.archived):chatHistory;const item=items[index];if(!item)return;showSection("Chat");document.getElementById("messages").innerHTML="";(item.messages||[]).forEach(m=>addMessage(m.text,m.sender));}
-function saveConfiguration(){localStorage.setItem("naveenAISaveChats",document.getElementById("saveChats").checked?"true":"false");document.getElementById("settingsResult").textContent="Settings saved on this device.";}
-function exportChat(){
-    const text=[...document.querySelectorAll("#messages .message")].map(m=>(m.classList.contains("user-message")?"You: ":"Naveen AI: ")+m.textContent).join("\\n\\n");
-    const blob=new Blob([text||"No messages in this chat."],{type:"text/plain"});
-    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="naveen-ai-chat.txt";a.click();URL.revokeObjectURL(url);
-}
 
+    alert(section + " feature is coming soon!");
+}
 
 function toggleSidebar() {
+
     document.querySelector(".sidebar").classList.toggle("collapsed");
-}
-
-function toggleMobileMenu() {
-    const sidebar = document.querySelector(".sidebar");
-    const backdrop = document.getElementById("sidebarBackdrop");
-    const button = document.getElementById("mobileMenuButton");
-    const isOpen = sidebar.classList.toggle("mobile-open");
-    backdrop.classList.toggle("visible", isOpen);
-    button.setAttribute("aria-expanded", String(isOpen));
-}
-
-function closeMobileMenu() {
-    document.querySelector(".sidebar").classList.remove("mobile-open");
-    document.getElementById("sidebarBackdrop").classList.remove("visible");
-    document.getElementById("mobileMenuButton").setAttribute("aria-expanded", "false");
 }
 
 function voiceInput() {
