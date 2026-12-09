@@ -713,6 +713,77 @@ body.light .suggestions button {
         padding: 13px;
     }
 }
+
+.workspace-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(8,5,14,.72);
+    backdrop-filter: blur(8px);
+}
+.workspace-panel {
+    width: min(680px, 100%);
+    max-height: min(82vh, 760px);
+    overflow: auto;
+    padding: 24px;
+    color: var(--text);
+    background: #21172b;
+    border: 1px solid rgba(220,170,255,.3);
+    border-radius: 20px;
+    box-shadow: 0 24px 80px rgba(0,0,0,.5);
+}
+.workspace-head {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:18px;
+}
+.workspace-head h2 { font-size:20px; }
+.workspace-close, .workspace-action {
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px 14px;
+    color:#fff;
+    background:rgba(255,255,255,.1);
+    cursor:pointer;
+}
+.workspace-panel p { color:#c8b9d0; line-height:1.65; margin:8px 0 14px; }
+.workspace-panel input, .workspace-panel textarea, .workspace-panel select {
+    width:100%;
+    margin:8px 0 12px;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:#fff;
+    background:#30223b;
+    font:inherit;
+}
+.workspace-item {
+    padding:13px;
+    margin:9px 0;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:rgba(255,255,255,.06);
+    overflow-wrap:anywhere;
+}
+.workspace-item strong { display:block; margin-bottom:5px; }
+.workspace-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:12px; }
+.workspace-empty { padding:18px; border:1px dashed var(--border); border-radius:12px; }
+body.light .workspace-panel { background:#f8f1fc; color:#30223b; }
+body.light .workspace-panel p { color:#71647c; }
+body.light .workspace-panel input, body.light .workspace-panel textarea, body.light .workspace-panel select {
+    background:#fff; color:#30223b;
+}
+@media(max-width:650px) {
+    .workspace-overlay { padding:10px; }
+    .workspace-panel { padding:17px; max-height:88vh; }
+}
+
 </style>
 </head>
 
@@ -819,6 +890,8 @@ body.light .suggestions button {
                         <button onclick="showSection('Settings')">☷ Settings</button>
                         <span>|</span>
                         <button onclick="showSection('Options')">▦ Options</button>
+                        <button onclick="saveCurrentToLibrary()">♡ Save</button>
+                        <button onclick="archiveCurrentChat()">▣ Archive</button>
                     </div>
 
                     <div class="send-tools">
@@ -972,9 +1045,220 @@ function toggleTheme() {
     document.body.classList.toggle("light");
 }
 
-function showSection(section) {
+function getCurrentConversation() {
+    return Array.from(document.querySelectorAll("#messages .message")).map(el => ({
+        role: el.classList.contains("user-message") ? "You" : "Naveen AI",
+        text: el.innerText
+    }));
+}
 
-    alert(section + " feature is coming soon!");
+function getStoredList(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "[]"); }
+    catch (e) { return []; }
+}
+
+function saveStoredList(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+function closeWorkspace() {
+    const overlay = document.getElementById("workspaceOverlay");
+    if (overlay) overlay.remove();
+}
+
+function openWorkspace(title, body) {
+    closeWorkspace();
+    const overlay = document.createElement("div");
+    overlay.className = "workspace-overlay";
+    overlay.id = "workspaceOverlay";
+    overlay.innerHTML = `
+      <section class="workspace-panel" role="dialog" aria-modal="true" aria-label="${title}">
+        <div class="workspace-head">
+          <h2>${title}</h2>
+          <button class="workspace-close" onclick="closeWorkspace()" aria-label="Close">✕</button>
+        </div>
+        <div>${body}</div>
+      </section>`;
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) closeWorkspace();
+    });
+    document.body.appendChild(overlay);
+}
+
+function saveCurrentToLibrary() {
+    const conversation = getCurrentConversation();
+    if (!conversation.length) {
+        alert("Start a chat first, then save it to your Library.");
+        return;
+    }
+    const items = getStoredList("naveenAI_library");
+    items.unshift({ title: conversation.find(x => x.role === "You")?.text.slice(0, 55) || "Chat conversation",
+                    date: new Date().toLocaleString(), conversation });
+    saveStoredList("naveenAI_library", items);
+    alert("Conversation saved to Library!");
+}
+
+function archiveCurrentChat() {
+    const conversation = getCurrentConversation();
+    if (!conversation.length) {
+        alert("There is no conversation to archive yet.");
+        return;
+    }
+    const items = getStoredList("naveenAI_archived");
+    items.unshift({ title: conversation.find(x => x.role === "You")?.text.slice(0, 55) || "Archived chat",
+                    date: new Date().toLocaleString(), conversation });
+    saveStoredList("naveenAI_archived", items);
+    newChat();
+    alert("Chat archived successfully!");
+}
+
+function showStoredConversations(key, heading) {
+    const items = getStoredList(key);
+    let body = `<p>${heading} are stored only in this browser on this device.</p>`;
+    if (!items.length) {
+        body += `<div class="workspace-empty">Nothing here yet. Start a chat, then use Save to Library or Archive chat.</div>`;
+    } else {
+        body += items.map((item, index) => `
+          <div class="workspace-item">
+            <strong>${escapeWorkspaceText(item.title || heading)}</strong>
+            <small>${escapeWorkspaceText(item.date || "")}</small>
+            <div class="workspace-actions">
+              <button class="workspace-action" onclick="loadStoredConversation('${key}', ${index})">Open</button>
+              <button class="workspace-action" onclick="deleteStoredConversation('${key}', ${index})">Delete</button>
+            </div>
+          </div>`).join("");
+    }
+    openWorkspace(heading, body);
+}
+
+function escapeWorkspaceText(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[ch]));
+}
+
+function loadStoredConversation(key, index) {
+    const item = getStoredList(key)[index];
+    if (!item) return;
+    newChat();
+    (item.conversation || []).forEach(entry => addMessage(entry.text, entry.role === "You" ? "user" : "bot"));
+    closeWorkspace();
+}
+
+function deleteStoredConversation(key, index) {
+    const items = getStoredList(key);
+    items.splice(index, 1);
+    saveStoredList(key, items);
+    showStoredConversations(key, key === "naveenAI_archived" ? "Archived Chats" : "Library");
+}
+
+function runWorkspacePrompt(prompt) {
+    closeWorkspace();
+    document.getElementById("userInput").value = prompt;
+    sendMessage();
+}
+
+function showSection(section) {
+    if (section === "Archived") return showStoredConversations("naveenAI_archived", "Archived Chats");
+    if (section === "Library") {
+        const items = getStoredList("naveenAI_library");
+        let body = `<p>Your saved conversations.</p>
+          <div class="workspace-actions">
+            <button class="workspace-action" onclick="saveCurrentToLibrary()">＋ Save current chat</button>
+          </div>`;
+        if (!items.length) body += `<div class="workspace-empty">Your Library is empty. Start a conversation and save it here.</div>`;
+        else body += items.map((item, index) => `
+          <div class="workspace-item">
+            <strong>${escapeWorkspaceText(item.title || "Saved chat")}</strong>
+            <small>${escapeWorkspaceText(item.date || "")}</small>
+            <div class="workspace-actions">
+              <button class="workspace-action" onclick="loadStoredConversation('naveenAI_library', ${index})">Open</button>
+              <button class="workspace-action" onclick="deleteStoredConversation('naveenAI_library', ${index})">Delete</button>
+            </div>
+          </div>`).join("");
+        return openWorkspace("Library", body);
+    }
+    if (section === "New Project") {
+        return openWorkspace("Create a New Project", `
+          <p>Create a project workspace and keep its details in this browser.</p>
+          <input id="newProjectName" placeholder="Project name">
+          <textarea id="newProjectDescription" rows="3" placeholder="What is this project about?"></textarea>
+          <button class="workspace-action" onclick="createProject()">Create Project</button>
+          <div id="projectList"></div>`);
+    }
+    if (section === "Configuration" || section === "Settings" || section === "Options") {
+        return openWorkspace("Configuration", `
+          <p>Choose how Naveen AI responds.</p>
+          <label for="configLanguage">Response language</label>
+          <select id="configLanguage">
+            <option>English</option><option>Hindi</option><option>Tamil</option>
+          </select>
+          <button class="workspace-action" onclick="applyConfiguration()">Save settings</button>
+          <p>Theme can be changed using the sun button in the top bar.</p>`);
+    }
+    if (section === "Export") return exportConversation();
+    if (section === "Model Selection") {
+        return openWorkspace("AI Model", `<p>Naveen AI is currently connected to its configured cloud AI backend.</p>`);
+    }
+    const prompts = {
+        "Image Generator": "Help me create a detailed image-generation prompt for this idea: ",
+        "AI Presentation": "Create a clear presentation outline with slide titles and key points about: ",
+        "Presentation": "Create a clear presentation outline with slide titles and key points about: ",
+        "Research": "Help me research this topic. Give an overview, key questions, and areas to verify: ",
+        "Code Assistant": "Act as a beginner-friendly programming assistant. Explain the solution and provide code for: ",
+        "Dev Assistant": "Act as a beginner-friendly programming assistant. Explain the solution and provide code for: "
+    };
+    if (prompts[section]) {
+        const label = section === "Image Generator" ? "Image Generator" :
+                      (section.includes("Presentation") ? "AI Presentation" : section);
+        return openWorkspace(label, `
+          <p>${section === "Image Generator" ? "This creates a text prompt for an image; it does not render an image file." :
+             section.includes("Presentation") ? "Generate slide content and an outline for your topic." :
+             section === "Research" ? "Get a research overview and useful questions. Verify important facts separately." :
+             "Describe what you want to build or understand."}</p>
+          <textarea id="workspacePrompt" rows="4" placeholder="Type your idea or topic..."></textarea>
+          <button class="workspace-action" onclick="runWorkspacePrompt('${prompts[section].replace(/'/g, "\\'")}'+document.getElementById('workspacePrompt').value)">Generate</button>`);
+    }
+    if (section === "Premium") {
+        return openWorkspace("Naveen AI Premium", `<p>Premium billing is not connected yet. The current chat and workspace tools remain available.</p>`);
+    }
+    if (section === "Attach") {
+        return openWorkspace("Attach a file", `<p>File upload and document reading are not connected yet in this version.</p>`);
+    }
+    return openWorkspace(section, `<p>This workspace is ready for configuration.</p>`);
+}
+
+function createProject() {
+    const name = document.getElementById("newProjectName").value.trim();
+    const description = document.getElementById("newProjectDescription").value.trim();
+    if (!name) return alert("Enter a project name first.");
+    const projects = getStoredList("naveenAI_projects");
+    projects.unshift({ name, description, date: new Date().toLocaleString() });
+    saveStoredList("naveenAI_projects", projects);
+    openWorkspace("Project Created", `<p><strong>${escapeWorkspaceText(name)}</strong> has been saved in this browser.</p>
+      <p>${escapeWorkspaceText(description)}</p>
+      <button class="workspace-action" onclick="showSection('New Project')">Back to Projects</button>`);
+}
+
+function applyConfiguration() {
+    const selected = document.getElementById("configLanguage").value;
+    document.getElementById("languageSelect").value = selected;
+    localStorage.setItem("naveenAI_language", selected);
+    closeWorkspace();
+    alert("Settings saved.");
+}
+
+function exportConversation() {
+    const conversation = getCurrentConversation();
+    if (!conversation.length) return alert("There is no chat to export yet.");
+    const content = conversation.map(item => item.role + ":\n" + item.text).join("\n\n");
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "naveen-ai-chat.txt";
+    link.click();
+    URL.revokeObjectURL(url);
 }
 
 function toggleSidebar() {
@@ -1007,6 +1291,11 @@ function voiceInput() {
     recognition.onerror = function() {
         alert("Voice input could not be completed.");
     };
+}
+
+const savedLanguage = localStorage.getItem("naveenAI_language");
+if (savedLanguage && document.getElementById("languageSelect")) {
+    document.getElementById("languageSelect").value = savedLanguage;
 }
 
 document.getElementById("userInput").addEventListener("keydown", function(event) {
