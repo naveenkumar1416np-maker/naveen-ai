@@ -498,6 +498,9 @@ button {
     margin: 11px 0 16px;
 }
 
+.attached { font-size: 12px; margin-bottom: 10px; overflow-wrap: anywhere; }
+.attached button { margin-left: 8px; background: none; border: none; color: inherit; cursor: pointer; }
+
 /* ===== 8. Feature cards ===== */
 
 .feature-cards {
@@ -860,6 +863,17 @@ body.light .composer textarea::placeholder { color: #6b5c78; }
     .workspace-overlay { padding:10px; }
     .workspace-panel { padding:17px; max-height:88vh; }
 }
+/* phone only: smaller chat box */
+@media(max-width:650px) {
+    .composer { padding: 8px 10px; border-radius: 16px; }
+    .composer textarea { height: 38px; min-height: 38px; resize: none; font-size: 14px; }
+    .composer .tools { gap: 4px 6px; }
+    .composer .tools span { display: none; }
+    .composer .tools button { padding: 2px 0; }
+    .composer .language-select { padding: 3px; }
+    .composer .send-tools { gap: 6px; }
+    .composer .mic, .composer .send { width: 32px; height: 32px; }
+}
 </style>
 </head>
 
@@ -952,6 +966,13 @@ body.light .composer textarea::placeholder { color: #6b5c78; }
                 <textarea id="userInput"
                     placeholder="✦ Ask Anything..."
                     rows="3"></textarea>
+
+                <input type="file" id="fileInput" hidden
+                    accept=".txt,.md,.csv,.json,.java,.js,.py,.html,.css,.xml,.sql">
+                <div class="attached" id="attached" hidden>
+                    <span id="attachedName"></span>
+                    <button type="button" onclick="removeAttachment()" aria-label="Remove file">✕</button>
+                </div>
 
                 <div class="composer-footer">
 
@@ -1080,7 +1101,8 @@ async function sendMessage() {
     welcome.style.display = "none";
     suggestions.style.display = "none";
 
-    addMessage(text, "user");
+    const sentFile = attachment;
+    addMessage(sentFile ? text + "\n📎 " + sentFile.name : text, "user");
 
     input.value = "";
     sendButton.disabled = true;
@@ -1102,7 +1124,8 @@ async function sendMessage() {
             body: JSON.stringify({
                 message: "Please reply in " +
                     document.getElementById("languageSelect").value +
-                    ". Keep the answer clear and natural.\n\nUser message: " + text
+                    ". Keep the answer clear and natural.\n\nUser message: " + text +
+                    (sentFile ? "\n\nAttached file (" + sentFile.name + "):\n" + sentFile.content : "")
             })
         });
 
@@ -1113,6 +1136,7 @@ async function sendMessage() {
         const data = await response.json();
 
         loading.textContent = data.reply || "No reply received.";
+        if (attachment === sentFile) removeAttachment();
 
     } catch (error) {
 
@@ -1138,6 +1162,7 @@ function suggest(text) {
 }
 
 function newChat() {
+    removeAttachment();
 
     document.getElementById("messages").innerHTML = "";
 
@@ -1145,6 +1170,30 @@ function newChat() {
     document.getElementById("suggestions").style.display = "";
 
     document.getElementById("userInput").value = "";
+}
+
+let attachment = null;
+const MAX_FILE_CHARS = 20000;
+
+function removeAttachment() {
+    attachment = null;
+    document.getElementById("fileInput").value = "";
+    document.getElementById("attached").hidden = true;
+}
+
+async function readAttachment(file) {
+    removeAttachment();
+    if (!file) return;
+    if (!/\.(txt|md|csv|json|java|js|py|html|css|xml|sql)$/i.test(file.name)) {
+        return alert("Only text and code files are supported for now.");
+    }
+    const content = await file.text();
+    if (content.length > MAX_FILE_CHARS) {
+        return alert("This file is too large. Use a file under 20,000 characters.");
+    }
+    attachment = { name: file.name, content };
+    document.getElementById("attachedName").textContent = "📎 " + file.name;
+    document.getElementById("attached").hidden = false;
 }
 
 // ===== 4. Workspace popup =====
@@ -1239,9 +1288,7 @@ function showSection(section) {
     if (section === "Premium") {
         return openWorkspace("Naveen AI Premium", `<p>Premium billing is not connected yet. The current chat and workspace tools remain available.</p>`);
     }
-    if (section === "Attach") {
-        return openWorkspace("Attach a file", `<p>File upload and document reading are not connected yet in this version.</p>`);
-    }
+    if (section === "Attach") return document.getElementById("fileInput").click();
     return openWorkspace(section, `<p>This workspace is ready for configuration.</p>`);
 }
 
@@ -1413,6 +1460,10 @@ if (localStorage.getItem("naveenAI_theme") === "light") {
 
 document.getElementById("languageSelect").addEventListener("change", function() {
     localStorage.setItem("naveenAI_language", this.value);
+});
+
+document.getElementById("fileInput").addEventListener("change", function() {
+    readAttachment(this.files[0]);
 });
 
 const savedLanguage = localStorage.getItem("naveenAI_language");
