@@ -873,6 +873,10 @@ body.light .composer textarea::placeholder { color: #6b5c78; }
     .composer .language-select { padding: 3px; }
     .composer .send-tools { gap: 6px; }
     .composer .mic, .composer .send { width: 32px; height: 32px; }
+    /* only voice and send, in one row */
+    .composer { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border-radius: 24px; }
+    .composer textarea { flex: 1; min-width: 0; height: 32px; min-height: 32px; padding: 6px 2px; line-height: 20px; }
+    .composer .tools { display: none; }
 }
 </style>
 </head>
