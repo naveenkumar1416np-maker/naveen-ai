@@ -913,12 +913,195 @@ body.light .plus-btn { color: #30223b; background: #eee4f7; }
     .composer-footer { display: contents; }
     .plus-btn { order: -1; width: 32px; height: 32px; margin-right: 0; font-size: 22px; }
 }
+/* ===== Animations ===== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+@keyframes msgIn { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes glow {
+    0%,100% { box-shadow: 0 0 25px #c36cff, 0 0 65px rgba(178,84,255,.45); }
+    50% { box-shadow: 0 0 38px #d98cff, 0 0 95px rgba(178,84,255,.7); }
+}
+@keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(-3%,2%) scale(1.12); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes bounce { 0%,80%,100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-5px); opacity: 1; } }
+@keyframes ring {
+    0% { box-shadow: 0 0 0 0 rgba(226,122,255,.65); }
+    100% { box-shadow: 0 0 0 16px rgba(226,122,255,0); }
+}
+
+body::before { animation: drift 14s ease-in-out infinite alternate; }
+.app { animation: fadeIn .7s ease backwards; }
+.orb { animation: float 4s ease-in-out infinite, glow 3s ease-in-out infinite; }
+.welcome h1 { animation: fadeUp .7s .15s ease backwards; }
+.welcome p { animation: fadeUp .7s .3s ease backwards; }
+.suggestions button { animation: fadeUp .6s ease backwards; }
+.suggestions button:nth-child(1) { animation-delay: .4s; }
+.suggestions button:nth-child(2) { animation-delay: .5s; }
+.suggestions button:nth-child(3) { animation-delay: .6s; }
+.composer { animation: fadeUp .7s .45s ease backwards; }
+.feature-card { animation: fadeUp .7s ease backwards; }
+.feature-card:nth-child(1) { animation-delay: .6s; }
+.feature-card:nth-child(2) { animation-delay: .75s; }
+.feature-card:nth-child(3) { animation-delay: .9s; }
+
+.message { animation: msgIn .35s ease backwards; }
+.recent-row { animation: slideIn .35s ease backwards; }
+.code-block { animation: fadeIn .5s ease backwards; }
+.workspace-overlay { animation: fadeIn .25s ease; }
+.workspace-panel { animation: popIn .3s cubic-bezier(.2,.9,.3,1.2); }
+.workspace-item { animation: fadeUp .35s ease backwards; }
+
+.dots i { display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%;
+    background: currentColor; animation: bounce 1.2s infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; }
+.dots i:nth-child(3) { animation-delay: .3s; }
+.caret { display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: text-bottom;
+    background: currentColor; animation: blink 1s steps(1) infinite; }
+.mic.listening { background: linear-gradient(135deg,#e27aff,#8138c3); animation: ring 1.1s ease-out infinite; }
+
+.nav button, .new-chat, .plus-btn, .mic, .send, .workspace-action, .msg-actions button { transition: transform .15s ease, background .25s ease, box-shadow .25s ease; }
+.nav button:hover { transform: translateX(4px); }
+.new-chat:hover, .model-btn:hover, .top-actions button:hover { transform: translateY(-2px); }
+.send:hover, .plus-btn:hover, .mic:hover { transform: scale(1.1); }
+.send:hover { box-shadow: 0 0 24px rgba(202,91,255,.7); }
+.send:active, .mic:active, .plus-btn:active, .workspace-action:active, .msg-actions button:active,
+.new-chat:active, .suggestions button:active { transform: scale(.93); }
+.suggestions button:hover { transform: translateY(-3px); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+/* ===== Animated background ===== */
+.app-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.sidebar, .main { position: relative; z-index: 1; }
+.blob { position: absolute; border-radius: 50%; will-change: transform; }
+.b1 { width: min(640px,95vw); height: min(640px,95vw); left: -12%; top: -18%;
+      background: radial-gradient(circle, rgba(190,90,255,.6), transparent 68%);
+      animation: blobA 16s ease-in-out infinite alternate; }
+.b2 { width: min(600px,90vw); height: min(600px,90vw); right: -14%; bottom: -20%;
+      background: radial-gradient(circle, rgba(80,115,255,.55), transparent 68%);
+      animation: blobB 20s ease-in-out infinite alternate; }
+.b3 { width: min(520px,80vw); height: min(520px,80vw); left: 32%; top: 28%;
+      background: radial-gradient(circle, rgba(255,90,200,.4), transparent 68%);
+      animation: blobC 24s ease-in-out infinite alternate; }
+.b4 { width: min(400px,70vw); height: min(400px,70vw); right: 12%; top: -12%;
+      background: radial-gradient(circle, rgba(90,215,255,.32), transparent 68%);
+      animation: blobD 18s ease-in-out infinite alternate; }
+@keyframes blobA { to { transform: translate(55%, 45%) scale(1.25); } }
+@keyframes blobB { to { transform: translate(-60%, -40%) scale(1.2); } }
+@keyframes blobC { 0% { transform: translate(-40%, 20%) scale(.9); } 100% { transform: translate(45%, -35%) scale(1.3); } }
+@keyframes blobD { to { transform: translate(-70%, 60%) scale(1.15); } }
+.particles { position: absolute; inset: 0; }
+.particle { position: absolute; bottom: -12px; border-radius: 50%; opacity: 0;
+    background: rgba(238,205,255,.9); box-shadow: 0 0 8px rgba(220,150,255,.95);
+    animation: rise linear infinite; }
+@keyframes rise {
+    0% { transform: translate(0,0); opacity: 0; }
+    10% { opacity: .9; }
+    90% { opacity: .6; }
+    100% { transform: translate(var(--dx), -105vh); opacity: 0; }
+}
+body.light .app-bg { opacity: .55; }
+body.light .particle { background: rgba(168,92,255,.85); box-shadow: 0 0 8px rgba(168,92,255,.6); }
+@media (prefers-reduced-motion: reduce) { .particles { display: none; } }
+/* ===== Sidebar animations ===== */
+.sidebar .nav button, .new-chat { position: relative; overflow: hidden; }
+.sidebar .nav button {
+    background-image: linear-gradient(90deg, rgba(198,128,255,.38), rgba(198,128,255,0));
+    background-repeat: no-repeat;
+    background-size: 0% 100%;
+    transition: background-size .45s ease, background-color .25s ease, color .25s ease, transform .15s ease, padding .3s ease;
+}
+.sidebar .nav button:hover { transform: none; background-size: 100% 100%; }
+.sidebar .nav button:active { transform: scale(.97); }
+
+.sidebar .nav button::before {
+    content: ""; position: absolute; left: 0; top: 18%; bottom: 18%; width: 3px; border-radius: 3px;
+    background: linear-gradient(#f3b8ff, #8f4cff); box-shadow: 0 0 10px #c36cff;
+    transform: scaleY(0); transition: transform .35s cubic-bezier(.2,.9,.3,1.4);
+}
+.sidebar .nav button:hover::before { transform: scaleY(1); }
+.sidebar .nav button.active::before { transform: scaleY(1); animation: barPulse 2.2s ease-in-out infinite; }
+.sidebar .nav button.active { background-size: 100% 100%; box-shadow: inset 0 0 18px rgba(198,128,255,.18); }
+
+.ico { display: inline-block; font-style: normal; transition: transform .4s cubic-bezier(.2,.9,.3,1.6), text-shadow .3s ease; }
+.sidebar .nav button:hover .ico { transform: scale(1.35) rotate(-12deg); text-shadow: 0 0 12px #e7a6ff; }
+.sidebar .nav button.active .ico { animation: icoFloat 2.4s ease-in-out infinite; text-shadow: 0 0 10px #d58aff; }
+
+@media(min-width:651px) {
+    .sidebar:not(.collapsed) .nav button:hover { padding-left: 17px; }
+}
+
+.sidebar > .nav > button, .sidebar > .new-chat { animation: slideIn .5s ease backwards; }
+.sidebar > .nav > button:nth-child(1) { animation-delay: .30s; }
+.sidebar > .nav > button:nth-child(2) { animation-delay: .38s; }
+.sidebar > .nav > button:nth-child(3) { animation-delay: .46s; }
+.sidebar > .nav > button:nth-child(4) { animation-delay: .54s; }
+.sidebar > .nav > button:nth-child(5) { animation-delay: .62s; }
+.recent-row { animation: none; }
+
+.new-chat::before {
+    content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.3), transparent);
+    transform: skewX(-20deg); transition: left .7s ease; pointer-events: none;
+}
+.new-chat:hover::before { left: 130%; }
+
+.ripple { position: absolute; border-radius: 50%; pointer-events: none; background: rgba(238,195,255,.5);
+    transform: scale(0); animation: rippleOut .65s ease-out forwards; }
+.crown { display: inline-block; transform-origin: 50% 100%; animation: sway 3s ease-in-out infinite; }
+
+@keyframes rippleOut { to { transform: scale(1); opacity: 0; } }
+@keyframes barPulse { 0%,100% { box-shadow: 0 0 6px #c36cff; } 50% { box-shadow: 0 0 16px #e7a6ff; } }
+@keyframes icoFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes sway { 0%,100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+/* ===== Sidebar background animation ===== */
+.sidebar { background: rgba(22,17,27,.8); }
+.sidebar::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(circle at 20% 12%, rgba(190,90,255,.42), transparent 42%),
+        radial-gradient(circle at 85% 55%, rgba(80,120,255,.34), transparent 45%),
+        radial-gradient(circle at 25% 95%, rgba(255,90,200,.3), transparent 42%);
+    background-size: 220% 220%;
+    animation: sideGlow 10s ease-in-out infinite alternate;
+}
+.sidebar::after {
+    content: ""; position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none;
+    width: 3px; height: 3px; border-radius: 50%; background: transparent;
+    box-shadow:
+        28px 640px 0 0 rgba(240,205,255,.9), 80px 520px 0 1px rgba(240,205,255,.8),
+        140px 700px 0 0 rgba(240,205,255,.9), 200px 450px 0 1px rgba(240,205,255,.7),
+        250px 610px 0 0 rgba(240,205,255,.9), 60px 380px 0 0 rgba(240,205,255,.7),
+        170px 300px 0 1px rgba(240,205,255,.8), 230px 230px 0 0 rgba(240,205,255,.7),
+        40px 160px 0 0 rgba(240,205,255,.8), 120px 90px 0 1px rgba(240,205,255,.7);
+    animation: sideDots 9s linear infinite;
+}
+@keyframes sideGlow { 0% { background-position: 0% 0%; } 100% { background-position: 100% 100%; } }
+@keyframes sideDots {
+    0% { transform: translateY(40px); opacity: 0; }
+    15% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { transform: translateY(-90px); opacity: 0; }
+}
+body.light .sidebar::before { opacity: .5; }
+body.light .sidebar::after { opacity: .5; filter: hue-rotate(20deg) brightness(.7); }
 </style>
 </head>
 
 <body>
 
 <div class="app">
+
+    <div class="app-bg" aria-hidden="true">
+        <span class="blob b1"></span>
+        <span class="blob b2"></span>
+        <span class="blob b3"></span>
+        <span class="blob b4"></span>
+        <div class="particles" id="particles"></div>
+    </div>
 
     <aside class="sidebar">
 
@@ -933,9 +1116,9 @@ body.light .plus-btn { color: #30223b; background: #eee4f7; }
         <p class="section-label">FEATURES</p>
 
         <nav class="nav">
-            <button class="active" onclick="showSection('Chat')">☏ <span>Chat</span></button>
-            <button onclick="showSection('Archived')">▣ <span>Archived</span></button>
-            <button onclick="showSection('Library')">▤ <span>Library</span></button>
+            <button class="active" onclick="showSection('Chat')"><i class="ico">☏</i> <span>Chat</span></button>
+            <button onclick="showSection('Archived')"><i class="ico">▣</i> <span>Archived</span></button>
+            <button onclick="showSection('Library')"><i class="ico">▤</i> <span>Library</span></button>
         </nav>
 
         <div class="line"></div>
@@ -943,11 +1126,11 @@ body.light .plus-btn { color: #30223b; background: #eee4f7; }
         <p class="section-label">WORKSPACES</p>
 
         <nav class="nav">
-            <button onclick="showSection('New Project')">♧ <span>New Project</span></button>
-            <button onclick="showSection('Image Generator')">▧ <span>Image</span></button>
-            <button onclick="showSection('Presentation')">▱ <span>Presentation</span></button>
-            <button onclick="showSection('Research')">⌕ <span>Research</span></button>
-            <button onclick="showSection('Code Assistant')">‹/› <span>Code Assistant</span></button>
+            <button onclick="showSection('New Project')"><i class="ico">♧</i> <span>New Project</span></button>
+            <button onclick="showSection('Image Generator')"><i class="ico">▧</i> <span>Image</span></button>
+            <button onclick="showSection('Presentation')"><i class="ico">▱</i> <span>Presentation</span></button>
+            <button onclick="showSection('Research')"><i class="ico">⌕</i> <span>Research</span></button>
+            <button onclick="showSection('Code Assistant')"><i class="ico">‹/›</i> <span>Code Assistant</span></button>
         </nav>
 
         <div id="recentBox" hidden>
@@ -1145,23 +1328,32 @@ async function askBackend(text, file) {
     lastRequest = { text, file };
     sendButton.disabled = true;
 
+    const history = buildHistory();
+
     const loading = document.createElement("div");
     loading.className = "message bot-message pending";
-    loading.textContent = "Naveen AI is thinking...";
+    loading.innerHTML = 'Naveen AI is thinking<span class="dots"><i></i><i></i><i></i></span>';
     messages.appendChild(loading);
     messages.scrollTop = messages.scrollHeight;
 
     try {
-        const response = await fetch(API_URL, {
+        const message = "Please reply in " +
+            document.getElementById("languageSelect").value +
+            ". " + detailInstruction() + "\n\nUser message: " + text +
+            (file ? "\n\nAttached file (" + file.name + "):\n" + file.content : "");
+
+        const send = body => fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                message: "Please reply in " +
-                    document.getElementById("languageSelect").value +
-                    ". " + detailInstruction() + "\n\nUser message: " + text +
-                    (file ? "\n\nAttached file (" + file.name + "):\n" + file.content : "")
-            })
+            body: JSON.stringify(body)
         });
+
+        let response = await send({ message, history });
+
+        // An older backend rejects the history field: retry once without memory.
+        if (response.status === 400 && history.length) {
+            response = await send({ message });
+        }
 
         if (!response.ok) {
             throw new Error("Backend error: " + response.status);
@@ -1170,7 +1362,7 @@ async function askBackend(text, file) {
         const data = await response.json();
 
         loading.classList.remove("pending");
-        setBotContent(loading, data.reply || "No reply received.");
+        typeReply(loading, data.reply || "No reply received.");
         if (file && attachment === file) removeAttachment();
         saveHistory();
 
@@ -1185,6 +1377,17 @@ async function askBackend(text, file) {
         sendButton.disabled = false;
         messages.scrollTop = messages.scrollHeight;
     }
+}
+
+// The last few messages, so the AI remembers the conversation.
+function buildHistory() {
+    const items = Array.from(document.querySelectorAll("#messages .message:not(.pending):not([data-error])"));
+    if (items.length && items[items.length - 1].classList.contains("user-message")) items.pop();
+
+    return items.slice(-10).map(el => ({
+        role: el.classList.contains("user-message") ? "user" : "assistant",
+        content: (el.dataset.raw !== undefined ? el.dataset.raw : el.innerText).replace(/\n📎 .*$/, "")
+    })).filter(item => item.content.trim());
 }
 
 function regenerate() {
@@ -1264,6 +1467,27 @@ function makeActions(names) {
         box.appendChild(button);
     });
     return box;
+}
+
+function typeReply(element, raw) {
+    element.dataset.raw = raw;
+    if (raw.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return setBotContent(element, raw);
+    }
+    const messages = document.getElementById("messages");
+    const step = Math.max(2, Math.ceil(raw.length / 90));
+    let shown = 0;
+    const timer = setInterval(() => {
+        shown += step;
+        if (!element.isConnected || shown >= raw.length) {
+            clearInterval(timer);
+            if (element.isConnected) setBotContent(element, raw);
+            messages.scrollTop = messages.scrollHeight;
+            return;
+        }
+        element.innerHTML = renderMarkdown(raw.slice(0, shown)) + '<span class="caret"></span>';
+        messages.scrollTop = messages.scrollHeight;
+    }, 18);
 }
 
 function setBotContent(element, raw) {
@@ -1690,6 +1914,10 @@ function voiceInput() {
     recognition.lang = voiceLanguages[document.getElementById("languageSelect").value] || "en-IN";
     recognition.start();
 
+    const mic = document.querySelector(".mic");
+    mic.classList.add("listening");
+    recognition.onend = function() { mic.classList.remove("listening"); };
+
     recognition.onresult = function(event) {
         document.getElementById("userInput").value =
             event.results[0][0].transcript;
@@ -1713,6 +1941,37 @@ document.getElementById("languageSelect").addEventListener("change", function() 
 
 document.getElementById("fileInput").addEventListener("change", function() {
     readAttachment(this.files[0]);
+});
+
+// Floating glow particles in the background
+(function createParticles() {
+    const box = document.getElementById("particles");
+    const count = window.innerWidth < 650 ? 14 : 24;
+    for (let i = 0; i < count; i++) {
+        const dot = document.createElement("span");
+        const size = 2 + Math.random() * 4;
+        dot.className = "particle";
+        dot.style.left = Math.random() * 100 + "%";
+        dot.style.width = dot.style.height = size + "px";
+        dot.style.animationDuration = 12 + Math.random() * 16 + "s";
+        dot.style.animationDelay = -Math.random() * 28 + "s";
+        dot.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+        box.appendChild(dot);
+    }
+})();
+
+document.querySelector(".sidebar").addEventListener("click", function(event) {
+    const button = event.target.closest(".nav button, .new-chat");
+    if (!button || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = button.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 2.2;
+    const ripple = document.createElement("i");
+    ripple.className = "ripple";
+    ripple.style.width = ripple.style.height = size + "px";
+    ripple.style.left = event.clientX - rect.left - size / 2 + "px";
+    ripple.style.top = event.clientY - rect.top - size / 2 + "px";
+    button.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
 });
 
 renderRecent();
