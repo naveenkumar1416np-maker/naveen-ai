@@ -1088,10 +1088,87 @@ body.light .particle { background: rgba(168,92,255,.85); box-shadow: 0 0 8px rgb
 }
 body.light .sidebar::before { opacity: .5; }
 body.light .sidebar::after { opacity: .5; filter: hue-rotate(20deg) brightness(.7); }
+/* ===== Extra features ===== */
+[hidden] { display: none !important; }
+
+/* page background (separate layer so the accent colour can recolour it) */
+body { background: #171328; }
+.page-bg { position: fixed; inset: 0; z-index: -1;
+    background:
+      radial-gradient(ellipse at 15% 15%, #b58ab9 0%, transparent 42%),
+      radial-gradient(ellipse at 85% 80%, #57417f 0%, transparent 40%),
+      linear-gradient(135deg, #8e719d, #302345 55%, #171328); }
+body.hue-on .page-bg, body.hue-on .app, body.hue-on::before, body.hue-on .workspace-overlay,
+body.hue-on .toast, body.hue-on .install-bar { filter: hue-rotate(var(--hue)); }
+
+/* text size */
+.message { font-size: calc(14px * var(--fs, 1)); }
+.composer textarea { font-size: calc(15px * var(--fs, 1)); }
+@media(max-width:650px) {
+    .message { font-size: calc(13px * var(--fs, 1)); }
+    .composer textarea { font-size: calc(14px * var(--fs, 1)); }
+}
+
+/* send / stop */
+.send.stop { background: linear-gradient(135deg,#ff6a8a,#c3284f); box-shadow: 0 0 15px rgba(255,90,120,.5); font-size: 15px; }
+.voice-mode-btn { font-size: 15px; }
+.voice-mode-btn.active { background: linear-gradient(135deg,#e27aff,#8138c3); }
+
+/* message actions */
+.like-btn.active, .dislike-btn.active { background: rgba(181,101,235,.55); border-color: var(--purple); }
+.user-actions { justify-content: flex-end; margin-top: 6px; }
+.user-actions button { opacity: .7; font-size: 10px; padding: 3px 9px; }
+.user-actions button:hover { opacity: 1; }
+.user-message.editing { width: 85%; }
+.edit-box { width: 100%; min-height: 64px; padding: 10px; color: #fff; font: inherit; resize: vertical;
+    background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.35); border-radius: 10px; outline: none; }
+
+/* quick prompts */
+.quick-prompts { display: flex; gap: 8px; flex-shrink: 0; margin-bottom: 10px; padding-bottom: 2px; overflow-x: auto; animation: fadeUp .35s ease; }
+.quick-prompts button { flex: none; padding: 7px 13px; font-size: 12px; color: #e8dcef; cursor: pointer;
+    background: rgba(12,8,20,.65); border: 1px solid var(--border); border-radius: 18px; transition: transform .15s, background .25s; }
+.quick-prompts button:hover { background: rgba(181,101,235,.3); transform: translateY(-2px); }
+body.light .quick-prompts button { color: #30223b; background: #eee4f7; }
+
+/* scroll-down, toast, install, offline, drop hint */
+.composer { position: relative; }
+.scroll-down { position: absolute; right: 14px; top: -46px; z-index: 3; width: 36px; height: 36px; font-size: 18px; color: #fff; cursor: pointer;
+    background: rgba(20,12,30,.88); border: 1px solid var(--border); border-radius: 50%; animation: popIn .25s ease; }
+body.light .scroll-down { color: #30223b; background: #eee4f7; }
+.toast { position: fixed; left: 50%; bottom: 90px; z-index: 10000; max-width: 90vw; padding: 10px 18px; font-size: 13px; text-align: center; color: #fff;
+    background: rgba(30,20,45,.96); border: 1px solid var(--border); border-radius: 22px; opacity: 0; pointer-events: none;
+    transform: translate(-50%, 20px); transition: opacity .3s, transform .3s; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.install-bar { position: fixed; left: 50%; bottom: 18px; z-index: 10000; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    font-size: 13px; color: #fff; background: rgba(33,23,43,.96); border: 1px solid rgba(220,170,255,.35); border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5); transform: translateX(-50%); animation: popIn .4s ease; }
+.install-bar button { padding: 7px 13px; color: #fff; cursor: pointer; background: rgba(255,255,255,.14); border: 1px solid var(--border); border-radius: 10px; }
+.offline-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 10001; padding: 8px; font-size: 12px; text-align: center; color: #fff; background: #b3261e; }
+.drop-hint { position: absolute; inset: 12px; z-index: 5; display: grid; place-items: center; font-size: 18px; color: #fff; pointer-events: none;
+    background: rgba(40,20,60,.82); border: 2px dashed #d58aff; border-radius: 20px; }
+
+/* sidebar search and chat rows */
+.recent-search { width: 100%; margin: 0 0 8px; padding: 8px 10px; font: inherit; font-size: 12px; color: inherit; outline: none;
+    background: rgba(255,255,255,.07); border: 1px solid var(--border); border-radius: 9px; }
+body.light .recent-search { color: #30223b; }
+.recent-empty { padding: 8px 10px; font-size: 12px; color: var(--muted); }
+.recent-row .recent-pin, .recent-row .recent-edit { flex: none; width: 26px; padding: 11px 0; font-size: 12px; text-align: center; opacity: 0; }
+.recent-row:hover .recent-pin, .recent-row:hover .recent-edit { opacity: .8; }
+.recent-row .recent-pin.on { opacity: 1; }
+.recent-row .recent-del { width: 26px; }
+
+/* settings popup */
+.swatches { display: flex; gap: 12px; margin: 8px 0 14px; }
+.swatch { width: 32px; height: 32px; cursor: pointer; border: 2px solid transparent; border-radius: 50%; }
+.swatch.selected { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.28); }
+.workspace-panel label { display: block; margin-top: 6px; font-size: 13px; }
+.profile { cursor: pointer; }
 </style>
 </head>
 
 <body>
+
+<div class="page-bg" aria-hidden="true"></div>
 
 <div class="app">
 
@@ -1135,6 +1212,7 @@ body.light .sidebar::after { opacity: .5; filter: hue-rotate(20deg) brightness(.
 
         <div id="recentBox" hidden>
             <p class="section-label">RECENT CHATS</p>
+            <input id="recentSearch" class="recent-search" type="search" placeholder="🔍 Search chats" oninput="renderRecent()" aria-label="Search chats">
             <nav class="nav" id="recentList"></nav>
         </div>
 
@@ -1145,15 +1223,17 @@ body.light .sidebar::after { opacity: .5; filter: hue-rotate(20deg) brightness(.
             <button onclick="showSection('Premium')">Explore</button>
         </div>
 
-        <div class="profile">
+        <div class="profile" onclick="showSection('Configuration')" title="Edit profile and settings">
             <div class="avatar">N</div>
-            <span>Naveen Kumar</span>
+            <span id="profileName">Naveen Kumar</span>
             <span class="profile-menu">⋮</span>
         </div>
 
     </aside>
 
     <main class="main">
+
+        <div class="drop-hint" id="dropHint" hidden>📎 Drop a file to attach it</div>
 
         <header class="topbar">
 
@@ -1182,6 +1262,8 @@ body.light .sidebar::after { opacity: .5; filter: hue-rotate(20deg) brightness(.
 
             <div class="messages" id="messages"></div>
 
+            <div class="quick-prompts" id="quickPrompts" hidden></div>
+
             <div class="suggestions" id="suggestions">
                 <button onclick="suggest('Help me create an idea')">✧ Create Idea</button>
                 <button onclick="suggest('Help me brainstorm ideas')">♧ Brainstorm</button>
@@ -1189,6 +1271,8 @@ body.light .sidebar::after { opacity: .5; filter: hue-rotate(20deg) brightness(.
             </div>
 
             <div class="composer">
+
+                <button type="button" class="scroll-down" id="scrollDown" hidden aria-label="Scroll to latest message" onclick="scrollToLatest()">↓</button>
 
                 <textarea id="userInput"
                     placeholder="✦ Ask Anything..."
@@ -1219,8 +1303,9 @@ body.light .sidebar::after { opacity: .5; filter: hue-rotate(20deg) brightness(.
                     </div>
 
                     <div class="send-tools">
-                        <button class="mic" onclick="voiceInput()">🎙</button>
-                        <button class="send" id="sendButton" onclick="sendMessage()">↑</button>
+                        <button class="mic voice-mode-btn" id="voiceModeBtn" onclick="toggleVoiceMode()" title="Hands-free voice mode" aria-label="Hands-free voice mode">🎧</button>
+                        <button class="mic" onclick="voiceInput()" title="Voice input" aria-label="Voice input">🎙</button>
+                        <button class="send" id="sendButton" onclick="onSendClick()" aria-label="Send">↑</button>
                     </div>
 
                 </div>
@@ -1263,6 +1348,16 @@ body.light .sidebar::after { opacity: .5; filter: hue-rotate(20deg) brightness(.
     </main>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="install-bar" id="installBar" hidden>
+    <span>📲 Install Naveen AI as an app</span>
+    <button type="button" onclick="installApp()">Install</button>
+    <button type="button" onclick="dismissInstall()" aria-label="Dismiss">✕</button>
+</div>
+
+<div class="offline-bar" id="offlineBar" hidden>📡 You are offline. Chat needs internet.</div>
+
 <script>
 // ===== 1. Configuration =====
 
@@ -1286,9 +1381,10 @@ function escapeWorkspaceText(value) {
 }
 
 function getCurrentConversation() {
-    return Array.from(document.querySelectorAll("#messages .message:not(.pending):not([data-error])")).map(el => ({
+    return Array.from(document.querySelectorAll("#messages .message:not(.pending):not([data-error]):not(.editing)")).map(el => ({
         role: el.classList.contains("user-message") ? "You" : "Naveen AI",
-        text: el.dataset.raw !== undefined ? el.dataset.raw : el.innerText
+        text: el.dataset.raw !== undefined ? el.dataset.raw : el.innerText,
+        feedback: el.dataset.feedback || undefined
     }));
 }
 
@@ -1310,23 +1406,51 @@ function detailInstruction() {
 let currentChatId = null;
 let lastRequest = null;
 
+let busy = false;
+let abortController = null;
+let typingState = null;
+let voiceMode = false;
+const messageFiles = new WeakMap();
+
+function onSendClick() {
+    if (busy) stopGenerating();
+    else sendMessage();
+}
+
+function setBusy(value) {
+    busy = value;
+    const button = document.getElementById("sendButton");
+    button.classList.toggle("stop", value);
+    button.textContent = value ? "■" : "↑";
+    button.setAttribute("aria-label", value ? "Stop" : "Send");
+    if (value) hideQuickPrompts();
+}
+
+function stopGenerating() {
+    if (abortController) abortController.abort();
+    else if (typingState) typingState.finish();
+}
+
 function sendMessage() {
+    if (busy && typingState) typingState.finish();
     const input = document.getElementById("userInput");
     const text = input.value.trim();
-    if (!text || document.getElementById("sendButton").disabled) return;
+    if (!text || busy) return;
 
     const file = attachment;
-    addMessage(file ? text + "\n📎 " + file.name : text, "user");
+    const message = addMessage(file ? text + "\n📎 " + file.name : text, "user");
+    if (file) messageFiles.set(message, file);
     input.value = "";
     askBackend(text, file);
 }
 
 async function askBackend(text, file) {
     const messages = document.getElementById("messages");
-    const sendButton = document.getElementById("sendButton");
 
     lastRequest = { text, file };
-    sendButton.disabled = true;
+    setBusy(true);
+    abortController = new AbortController();
+    const signal = abortController.signal;
 
     const history = buildHistory();
 
@@ -1335,8 +1459,11 @@ async function askBackend(text, file) {
     loading.innerHTML = 'Naveen AI is thinking<span class="dots"><i></i><i></i><i></i></span>';
     messages.appendChild(loading);
     messages.scrollTop = messages.scrollHeight;
+    updateScrollButton();
 
     try {
+        if (!navigator.onLine) throw new Error("offline");
+
         const message = "Please reply in " +
             document.getElementById("languageSelect").value +
             ". " + detailInstruction() + "\n\nUser message: " + text +
@@ -1345,7 +1472,8 @@ async function askBackend(text, file) {
         const send = body => fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
+            body: JSON.stringify(body),
+            signal
         });
 
         let response = await send({ message, history });
@@ -1360,22 +1488,36 @@ async function askBackend(text, file) {
         }
 
         const data = await response.json();
+        abortController = null;
 
         loading.classList.remove("pending");
-        typeReply(loading, data.reply || "No reply received.");
         if (file && attachment === file) removeAttachment();
+        typeReply(loading, data.reply || "No reply received.", () => {
+            setBusy(false);
+            afterReply(loading);
+        });
         saveHistory();
 
     } catch (error) {
-        loading.dataset.error = "1";
-        loading.textContent = "Unable to connect to Naveen AI. The server may be starting up. Please wait a minute and try again.";
-        loading.appendChild(makeActions(["regen"]));
-        console.error("Naveen AI Error:", error);
+        abortController = null;
+        if (error.name === "AbortError") {
+            loading.remove();
+        } else {
+            loading.dataset.error = "1";
+            loading.textContent = navigator.onLine
+                ? "Unable to connect to Naveen AI. The server may be starting up. Please wait a minute and try again."
+                : "No internet connection. Please check your network and try again.";
+            loading.appendChild(makeActions(["regen"]));
+            console.error("Naveen AI Error:", error);
+        }
+        setBusy(false);
+        updateQuickPrompts();
+        if (voiceMode) setTimeout(listenOnce, 1200);
 
     } finally {
         loading.classList.remove("pending");
-        sendButton.disabled = false;
         messages.scrollTop = messages.scrollHeight;
+        updateScrollButton();
     }
 }
 
@@ -1391,7 +1533,7 @@ function buildHistory() {
 }
 
 function regenerate() {
-    if (document.getElementById("sendButton").disabled) return;
+    if (busy) return;
     const messages = document.getElementById("messages");
     const last = messages.lastElementChild;
     if (!last || !last.classList.contains("bot-message")) return;
@@ -1406,7 +1548,7 @@ function regenerate() {
     askBackend(lastRequest.text, lastRequest.file);
 }
 
-function addMessage(text, sender) {
+function addMessage(text, sender, feedback) {
     const messages = document.getElementById("messages");
 
     document.getElementById("welcome").style.display = "none";
@@ -1416,11 +1558,18 @@ function addMessage(text, sender) {
     message.className = sender === "user" ? "message user-message" : "message bot-message";
     message.dataset.raw = text;
 
-    if (sender === "user") message.textContent = text;
-    else setBotContent(message, text);
+    if (sender === "user") {
+        message.textContent = text;
+        message.appendChild(makeUserActions());
+    } else {
+        if (feedback) message.dataset.feedback = feedback;
+        setBotContent(message, text);
+    }
 
     messages.appendChild(message);
     messages.scrollTop = messages.scrollHeight;
+    updateScrollButton();
+    return message;
 }
 
 // ===== Reply formatting and actions =====
@@ -1455,7 +1604,8 @@ function renderMarkdown(raw) {
 }
 
 function makeActions(names) {
-    const labels = { copy: "📋 Copy", speak: "🔊 Listen", regen: "↻ Regenerate" };
+    const labels = { copy: "📋 Copy", speak: "🔊 Listen", like: "👍", dislike: "👎", regen: "↻ Regenerate" };
+    const titles = { like: "Good reply", dislike: "Bad reply" };
     const box = document.createElement("div");
     box.className = "msg-actions";
     names.forEach(name => {
@@ -1464,36 +1614,60 @@ function makeActions(names) {
         button.dataset.action = name;
         button.className = name + "-btn";
         button.textContent = labels[name];
+        if (titles[name]) button.title = titles[name];
         box.appendChild(button);
     });
     return box;
 }
 
-function typeReply(element, raw) {
+function makeUserActions() {
+    const box = document.createElement("div");
+    box.className = "msg-actions user-actions";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.action = "edit";
+    button.textContent = "✎ Edit";
+    box.appendChild(button);
+    return box;
+}
+
+function typeReply(element, raw, onDone) {
     element.dataset.raw = raw;
+    let timer = null;
+
+    const finish = () => {
+        clearInterval(timer);
+        typingState = null;
+        if (element.isConnected) {
+            setBotContent(element, raw);
+            if (nearBottom()) scrollBottom();
+        }
+        updateScrollButton();
+        if (onDone) onDone();
+    };
+
     if (raw.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        return setBotContent(element, raw);
+        return finish();
     }
-    const messages = document.getElementById("messages");
+
     const step = Math.max(2, Math.ceil(raw.length / 90));
     let shown = 0;
-    const timer = setInterval(() => {
+    typingState = { finish };
+    timer = setInterval(() => {
         shown += step;
-        if (!element.isConnected || shown >= raw.length) {
-            clearInterval(timer);
-            if (element.isConnected) setBotContent(element, raw);
-            messages.scrollTop = messages.scrollHeight;
-            return;
-        }
+        if (!element.isConnected || shown >= raw.length) return finish();
+        const stick = nearBottom();
         element.innerHTML = renderMarkdown(raw.slice(0, shown)) + '<span class="caret"></span>';
-        messages.scrollTop = messages.scrollHeight;
+        if (stick) scrollBottom();
+        updateScrollButton();
     }, 18);
 }
 
 function setBotContent(element, raw) {
     element.dataset.raw = raw;
     element.innerHTML = renderMarkdown(raw);
-    element.appendChild(makeActions(["copy", "speak", "regen"]));
+    element.appendChild(makeActions(["copy", "speak", "like", "dislike", "regen"]));
+    applyFeedback(element);
 }
 
 function copyText(text, button, label) {
@@ -1556,7 +1730,20 @@ document.getElementById("messages").addEventListener("click", function(event) {
     else if (action === "copy-code") copyText(button.closest(".code-block").querySelector("code").textContent, button, "✓ Copied");
     else if (action === "speak") speakMessage(button, message.dataset.raw || "");
     else if (action === "regen") regenerate();
+    else if (action === "like" || action === "dislike") setFeedback(message, action);
+    else if (action === "edit") startEdit(message);
+    else if (action === "edit-send") submitEdit(message);
+    else if (action === "edit-cancel") cancelEdit(message);
 });
+
+document.getElementById("messages").addEventListener("keydown", function(event) {
+    if (!event.target.classList.contains("edit-box")) return;
+    const message = event.target.closest(".message");
+    if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submitEdit(message); }
+    else if (event.key === "Escape") { cancelEdit(message); }
+});
+
+document.getElementById("messages").addEventListener("scroll", updateScrollButton);
 
 // ===== Recent chats =====
 function saveHistory() {
@@ -1564,39 +1751,88 @@ function saveHistory() {
         const conversation = getCurrentConversation();
         if (!conversation.length) return;
         if (!currentChatId) currentChatId = "chat" + Date.now();
-        const items = getStoredList("naveenAI_history").filter(item => item.id !== currentChatId);
+
+        const all = getStoredList("naveenAI_history");
+        const old = all.find(item => item.id === currentChatId);
+        const autoTitle = (conversation.find(x => x.role === "You")?.text || "Chat").replace(/\n📎 .*$/, "").slice(0, 40);
+        const items = all.filter(item => item.id !== currentChatId);
+
         items.unshift({
             id: currentChatId,
-            title: (conversation.find(x => x.role === "You")?.text || "Chat").slice(0, 40),
+            title: old && old.customTitle ? old.title : autoTitle,
+            customTitle: old && old.customTitle ? true : undefined,
+            pinned: old && old.pinned ? true : undefined,
             date: new Date().toLocaleString(),
             conversation
         });
-        saveStoredList("naveenAI_history", items.slice(0, 30));
-        renderRecent();
+        saveStoredList("naveenAI_history", items.filter((item, i) => i < 30 || item.pinned));
+        refreshHistoryViews();
     } catch (e) {
         console.error("Could not save history", e);
     }
 }
 
+function sortedHistory() {
+    const items = getStoredList("naveenAI_history");
+    return [...items.filter(x => x.pinned), ...items.filter(x => !x.pinned)];
+}
+
+function matchesQuery(item, query) {
+    if (!query) return true;
+    return (item.title || "").toLowerCase().includes(query) ||
+        (item.conversation || []).some(entry => String(entry.text).toLowerCase().includes(query));
+}
+
 function renderRecent() {
     const list = document.getElementById("recentList");
-    const items = getStoredList("naveenAI_history");
+    const all = sortedHistory();
+    const input = document.getElementById("recentSearch");
+    const query = input ? input.value.trim().toLowerCase() : "";
+    const items = all.filter(item => matchesQuery(item, query));
+
     list.innerHTML = "";
-    document.getElementById("recentBox").hidden = !items.length;
+    document.getElementById("recentBox").hidden = !all.length;
+
+    if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "recent-empty";
+        empty.textContent = "No chats found";
+        list.appendChild(empty);
+        return;
+    }
+
     items.forEach(item => {
         const row = document.createElement("div");
         row.className = "recent-row";
+
         const open = document.createElement("button");
         open.className = "recent-open";
-        open.textContent = item.title || "Chat";
+        open.textContent = (item.pinned ? "📌 " : "") + (item.title || "Chat");
         open.title = item.date || "";
         open.addEventListener("click", () => openHistory(item.id));
+        open.addEventListener("dblclick", () => renameHistory(item.id));
+
+        const pin = document.createElement("button");
+        pin.className = "recent-pin" + (item.pinned ? " on" : "");
+        pin.textContent = "📌";
+        pin.title = item.pinned ? "Unpin chat" : "Pin chat";
+        pin.setAttribute("aria-label", pin.title);
+        pin.addEventListener("click", () => togglePin(item.id));
+
+        const edit = document.createElement("button");
+        edit.className = "recent-edit";
+        edit.textContent = "✎";
+        edit.title = "Rename chat";
+        edit.setAttribute("aria-label", "Rename chat");
+        edit.addEventListener("click", () => renameHistory(item.id));
+
         const del = document.createElement("button");
         del.className = "recent-del";
         del.textContent = "✕";
         del.setAttribute("aria-label", "Delete chat");
         del.addEventListener("click", () => deleteHistory(item.id));
-        row.append(open, del);
+
+        row.append(open, pin, edit, del);
         list.appendChild(row);
     });
 }
@@ -1605,14 +1841,82 @@ function openHistory(id) {
     const item = getStoredList("naveenAI_history").find(x => x.id === id);
     if (!item) return;
     newChat();
-    (item.conversation || []).forEach(entry => addMessage(entry.text, entry.role === "You" ? "user" : "bot"));
+    (item.conversation || []).forEach(entry => addMessage(entry.text, entry.role === "You" ? "user" : "bot", entry.feedback));
+    updateQuickPrompts();
+    updateScrollButton();
     currentChatId = id;
 }
 
 function deleteHistory(id) {
+    if (!confirm("Delete this chat?")) return;
     saveStoredList("naveenAI_history", getStoredList("naveenAI_history").filter(x => x.id !== id));
     if (id === currentChatId) newChat();
+    refreshHistoryViews();
+}
+
+function togglePin(id) {
+    const items = getStoredList("naveenAI_history");
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+    item.pinned = item.pinned ? undefined : true;
+    saveStoredList("naveenAI_history", items);
+    refreshHistoryViews();
+}
+
+function renameHistory(id) {
+    const items = getStoredList("naveenAI_history");
+    const item = items.find(x => x.id === id);
+    if (!item) return;
+    const name = prompt("Rename chat", item.title || "");
+    if (name === null) return;
+    const clean = name.trim().slice(0, 60);
+    if (!clean) return;
+    item.title = clean;
+    item.customTitle = true;
+    saveStoredList("naveenAI_history", items);
+    refreshHistoryViews();
+}
+
+function refreshHistoryViews() {
     renderRecent();
+    if (document.getElementById("historyList")) renderHistoryList();
+}
+
+function showHistory() {
+    openWorkspace("Chat History", `
+      <p>Search, pin, rename or open your earlier chats.</p>
+      <input id="historySearch" type="search" placeholder="Search chats..." oninput="renderHistoryList()">
+      <div id="historyList"></div>`);
+    renderHistoryList();
+}
+
+function renderHistoryList() {
+    const box = document.getElementById("historyList");
+    if (!box) return;
+    const query = (document.getElementById("historySearch")?.value || "").trim().toLowerCase();
+    const all = sortedHistory();
+    const items = all.filter(item => matchesQuery(item, query));
+
+    if (!items.length) {
+        box.innerHTML = `<div class="workspace-empty">${all.length ? "No chats match your search." : "No chats yet. Start a conversation."}</div>`;
+        return;
+    }
+    box.innerHTML = items.map(item => `
+      <div class="workspace-item">
+        <strong>${item.pinned ? "📌 " : ""}${escapeWorkspaceText(item.title || "Chat")}</strong>
+        <small>${escapeWorkspaceText(item.date || "")}</small>
+        <div class="workspace-actions">
+          <button class="workspace-action" onclick="openHistoryFromPopup('${item.id}')">Open</button>
+          <button class="workspace-action" onclick="togglePin('${item.id}')">${item.pinned ? "Unpin" : "Pin"}</button>
+          <button class="workspace-action" onclick="renameHistory('${item.id}')">Rename</button>
+          <button class="workspace-action" onclick="deleteHistory('${item.id}')">Delete</button>
+        </div>
+      </div>`).join("");
+}
+
+function openHistoryFromPopup(id) {
+    closeWorkspace();
+    openHistory(id);
 }
 
 function suggest(text) {
@@ -1623,6 +1927,8 @@ function suggest(text) {
 }
 
 function newChat() {
+    if (abortController) abortController.abort();
+    if (typingState) typingState.finish();
     removeAttachment();
     stopSpeaking();
     currentChatId = null;
@@ -1634,6 +1940,9 @@ function newChat() {
     document.getElementById("suggestions").style.display = "";
 
     document.getElementById("userInput").value = "";
+    updateGreeting();
+    hideQuickPrompts();
+    updateScrollButton();
 }
 
 let attachment = null;
@@ -1687,6 +1996,7 @@ function closeWorkspace() {
 }
 
 function showSection(section) {
+    if (section === "Chat") return showHistory();
     if (section === "Archived") return showStoredConversations("naveenAI_archived", "Archived Chats");
     if (section === "Library") {
         const items = getStoredList("naveenAI_library");
@@ -1716,8 +2026,10 @@ function showSection(section) {
         return renderProjects();
     }
     if (section === "Configuration" || section === "Settings" || section === "Options") {
-        return openWorkspace("Configuration", `
-          <p>Choose how Naveen AI responds.</p>
+        openWorkspace("Configuration", `
+          <p>Choose how Naveen AI looks and responds.</p>
+          <label for="configName">Your name</label>
+          <input id="configName" maxlength="30" placeholder="Your name">
           <label for="configLanguage">Response language</label>
           <select id="configLanguage">
             <option>English</option><option>Hindi</option><option>Tamil</option>
@@ -1728,10 +2040,30 @@ function showSection(section) {
             <option value="medium">Medium - balanced</option>
             <option value="high">High - detailed with examples</option>
           </select>
+          <label for="configFont">Text size</label>
+          <select id="configFont">
+            <option value="small">Small</option>
+            <option value="medium">Medium</option>
+            <option value="large">Large</option>
+          </select>
+          <label>Accent colour</label>
+          <div class="swatches">
+            <button type="button" class="swatch" data-hue="0" style="background:#bd70ff" aria-label="Purple" onclick="setAccent(0)"></button>
+            <button type="button" class="swatch" data-hue="-60" style="background:#5aa0ff" aria-label="Blue" onclick="setAccent(-60)"></button>
+            <button type="button" class="swatch" data-hue="45" style="background:#ff6fb5" aria-label="Pink" onclick="setAccent(45)"></button>
+            <button type="button" class="swatch" data-hue="-135" style="background:#4ddc9a" aria-label="Green" onclick="setAccent(-135)"></button>
+            <button type="button" class="swatch" data-hue="115" style="background:#ffab4d" aria-label="Orange" onclick="setAccent(115)"></button>
+          </div>
           <button class="workspace-action" onclick="applyConfiguration()">Save settings</button>
-          <p>Theme can be changed using the sun button in the top bar.</p>`),
-            void (document.getElementById("configLanguage").value = document.getElementById("languageSelect").value,
-                  document.getElementById("configDetail").value = getDetailLevel());
+          <div id="installBox"></div>
+          <p>Theme can be changed using the sun button in the top bar.</p>`);
+        document.getElementById("configName").value = localStorage.getItem("naveenAI_name") || "";
+        document.getElementById("configLanguage").value = document.getElementById("languageSelect").value;
+        document.getElementById("configDetail").value = getDetailLevel();
+        document.getElementById("configFont").value = getFontSize();
+        applyAccent();
+        renderInstallBox();
+        return;
     }
     if (section === "Export") return exportConversation();
     if (section === "Model Selection") {
@@ -1824,7 +2156,9 @@ function loadStoredConversation(key, index) {
     const item = getStoredList(key)[index];
     if (!item) return;
     newChat();
-    (item.conversation || []).forEach(entry => addMessage(entry.text, entry.role === "You" ? "user" : "bot"));
+    (item.conversation || []).forEach(entry => addMessage(entry.text, entry.role === "You" ? "user" : "bot", entry.feedback));
+    updateQuickPrompts();
+    updateScrollButton();
     closeWorkspace();
 }
 
@@ -1866,21 +2200,26 @@ function applyConfiguration() {
     document.getElementById("languageSelect").value = selected;
     localStorage.setItem("naveenAI_language", selected);
     localStorage.setItem("naveenAI_detail", document.getElementById("configDetail").value);
+    localStorage.setItem("naveenAI_font", document.getElementById("configFont").value);
+    localStorage.setItem("naveenAI_name", document.getElementById("configName").value.trim());
+    applyFontSize();
+    updateProfile();
     closeWorkspace();
-    alert("Settings saved.");
+    showToast("Settings saved");
 }
 
 function exportConversation() {
-    const conversation = getCurrentConversation();
-    if (!conversation.length) return alert("There is no chat to export yet.");
-    const content = conversation.map(item => item.role + ":\n" + item.text).join("\n\n");
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "naveen-ai-chat.txt";
-    link.click();
-    URL.revokeObjectURL(url);
+    if (!getCurrentConversation().length) return alert("There is no chat to export yet.");
+    openWorkspace("Export Chat", `
+      <p>Choose how you want to keep this chat.</p>
+      <div class="workspace-actions">
+        <button class="workspace-action" onclick="downloadChat('txt')">📄 Text (.txt)</button>
+        <button class="workspace-action" onclick="downloadChat('md')">📝 Markdown (.md)</button>
+        <button class="workspace-action" onclick="printChat()">🧾 PDF</button>
+        <button class="workspace-action" onclick="shareChat()">📤 Share</button>
+        <button class="workspace-action" onclick="copyChat()">📋 Copy all</button>
+      </div>
+      <p>For PDF, choose "Save as PDF" in the print window.</p>`);
 }
 
 // ===== 7. UI controls =====
@@ -1929,6 +2268,438 @@ function voiceInput() {
     };
 }
 
+// ===== 9. Extra features =====
+
+// --- Toast ---
+function showToast(message) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+
+// --- Scrolling ---
+function nearBottom() {
+    const m = document.getElementById("messages");
+    return m.scrollHeight - m.scrollTop - m.clientHeight < 120;
+}
+
+function scrollBottom() {
+    const m = document.getElementById("messages");
+    m.scrollTop = m.scrollHeight;
+}
+
+function updateScrollButton() {
+    const m = document.getElementById("messages");
+    document.getElementById("scrollDown").hidden = !m.children.length || nearBottom();
+}
+
+function scrollToLatest() {
+    const m = document.getElementById("messages");
+    m.scrollTo({ top: m.scrollHeight, behavior: "smooth" });
+}
+
+// --- Profile, greeting, text size, accent colour ---
+function getUserName() {
+    return (localStorage.getItem("naveenAI_name") || "").trim() || "Naveen Kumar";
+}
+
+function updateGreeting() {
+    const hour = new Date().getHours();
+    const greeting = hour < 5 ? "Good night" : hour < 12 ? "Good morning" :
+                     hour < 17 ? "Good afternoon" : hour < 21 ? "Good evening" : "Good night";
+    document.getElementById("welcomeTitle").textContent =
+        greeting + ", " + getUserName().split(/\s+/)[0] + " 👋";
+}
+
+function updateProfile() {
+    const name = getUserName();
+    document.getElementById("profileName").textContent = name;
+    document.querySelector(".avatar").textContent = name.charAt(0).toUpperCase();
+    updateGreeting();
+}
+
+const FONT_SIZES = { small: 0.88, medium: 1, large: 1.2 };
+
+function getFontSize() {
+    const value = localStorage.getItem("naveenAI_font");
+    return FONT_SIZES[value] ? value : "medium";
+}
+
+function applyFontSize() {
+    document.documentElement.style.setProperty("--fs", FONT_SIZES[getFontSize()]);
+}
+
+function applyAccent() {
+    const hue = parseInt(localStorage.getItem("naveenAI_hue") || "0", 10) || 0;
+    document.documentElement.style.setProperty("--hue", hue + "deg");
+    document.body.classList.toggle("hue-on", hue !== 0);
+    document.querySelectorAll(".swatch").forEach(button => {
+        button.classList.toggle("selected", parseInt(button.dataset.hue, 10) === hue);
+    });
+}
+
+function setAccent(hue) {
+    localStorage.setItem("naveenAI_hue", String(hue));
+    applyAccent();
+}
+
+// --- Feedback and editing ---
+function applyFeedback(element) {
+    const value = element.dataset.feedback;
+    element.querySelectorAll(".like-btn, .dislike-btn").forEach(button => {
+        button.classList.toggle("active", button.dataset.action === value);
+    });
+}
+
+function setFeedback(message, value) {
+    if (message.dataset.feedback === value) delete message.dataset.feedback;
+    else message.dataset.feedback = value;
+    applyFeedback(message);
+    saveHistory();
+    showToast(message.dataset.feedback ? "Thanks for your feedback!" : "Feedback removed");
+}
+
+function startEdit(message) {
+    if (busy || message.classList.contains("editing")) return;
+    const text = (message.dataset.raw || "").replace(/\n📎 .*$/, "");
+
+    message.classList.add("editing");
+    message.textContent = "";
+
+    const box = document.createElement("textarea");
+    box.className = "edit-box";
+    box.rows = 3;
+    box.value = text;
+
+    const row = document.createElement("div");
+    row.className = "msg-actions";
+    [["edit-send", "Send"], ["edit-cancel", "Cancel"]].forEach(([action, label]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.action = action;
+        button.textContent = label;
+        row.appendChild(button);
+    });
+
+    message.append(box, row);
+    box.focus();
+}
+
+function cancelEdit(message) {
+    message.classList.remove("editing");
+    message.textContent = message.dataset.raw || "";
+    message.appendChild(makeUserActions());
+}
+
+function submitEdit(message) {
+    const box = message.querySelector(".edit-box");
+    const text = box ? box.value.trim() : "";
+    if (!text || busy) return;
+
+    const file = messageFiles.get(message) || null;
+    while (message.nextElementSibling) message.nextElementSibling.remove();
+    message.remove();
+
+    const fresh = addMessage(file ? text + "\n📎 " + file.name : text, "user");
+    if (file) messageFiles.set(fresh, file);
+    askBackend(text, file);
+}
+
+// --- Quick prompts ---
+const QUICK_PROMPTS = [
+    { label: "✨ Explain simply", prompt: "Explain this in very simple words, like I am a beginner:" },
+    { label: "📝 Summarize", prompt: "Summarize this in 3 short bullet points:" },
+    { label: "💡 Give an example", prompt: "Give me one clear, practical example of this:" },
+    { label: "🌐 Tamil-la sollu", prompt: "Translate this into Tamil:" },
+    { label: "➕ Continue", prompt: "Continue and add more useful details to this:" }
+];
+
+function buildQuickPrompts() {
+    const box = document.getElementById("quickPrompts");
+    QUICK_PROMPTS.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = item.label;
+        button.addEventListener("click", () => runQuickPrompt(index));
+        box.appendChild(button);
+    });
+}
+
+function hideQuickPrompts() {
+    document.getElementById("quickPrompts").hidden = true;
+}
+
+function updateQuickPrompts() {
+    const last = document.getElementById("messages").lastElementChild;
+    document.getElementById("quickPrompts").hidden = !(
+        !busy && last && last.classList.contains("bot-message") &&
+        !last.dataset.error && !last.classList.contains("pending")
+    );
+}
+
+function runQuickPrompt(index) {
+    if (busy) return;
+    const last = document.getElementById("messages").lastElementChild;
+    if (!last || !last.classList.contains("bot-message")) return;
+    const item = QUICK_PROMPTS[index];
+    addMessage(item.label.replace(/^\S+ /, ""), "user");
+    askBackend(item.prompt + "\n\n" + (last.dataset.raw || "").slice(0, 3000), null);
+}
+
+function afterReply(element) {
+    updateQuickPrompts();
+    if (voiceMode && element.isConnected) speakThenListen(element.dataset.raw || "");
+}
+
+// --- Hands-free voice mode ---
+function speechLanguage() {
+    return { English: "en-IN", Hindi: "hi-IN", Tamil: "ta-IN" }[document.getElementById("languageSelect").value] || "en-IN";
+}
+
+let voiceRecognition = null;
+
+function toggleVoiceMode() {
+    if (voiceMode) return stopVoiceMode();
+    if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+        return alert("Voice mode is not supported in this browser.");
+    }
+    voiceMode = true;
+    document.getElementById("voiceModeBtn").classList.add("active");
+    showToast("Voice mode on. Speak now. Tap 🎧 again to stop.");
+    listenOnce();
+}
+
+function stopVoiceMode() {
+    voiceMode = false;
+    const button = document.getElementById("voiceModeBtn");
+    button.classList.remove("active", "listening");
+    if (voiceRecognition) {
+        try { voiceRecognition.abort(); } catch (e) {}
+        voiceRecognition = null;
+    }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    showToast("Voice mode off");
+}
+
+function listenOnce() {
+    if (!voiceMode || busy || voiceRecognition) return;
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const button = document.getElementById("voiceModeBtn");
+    const recognition = new Recognition();
+    let gotText = false;
+
+    voiceRecognition = recognition;
+    recognition.lang = speechLanguage();
+
+    recognition.onresult = function(event) {
+        gotText = true;
+        document.getElementById("userInput").value = event.results[0][0].transcript;
+        sendMessage();
+    };
+    recognition.onerror = function(event) {
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            showToast("Microphone permission is needed.");
+            stopVoiceMode();
+        }
+    };
+    recognition.onend = function() {
+        button.classList.remove("listening");
+        if (voiceRecognition === recognition) voiceRecognition = null;
+        if (voiceMode && !gotText && !busy) setTimeout(listenOnce, 500);
+    };
+
+    button.classList.add("listening");
+    try { recognition.start(); } catch (e) { voiceRecognition = null; }
+}
+
+function speakThenListen(raw) {
+    if (!voiceMode) return;
+    if (!("speechSynthesis" in window)) return listenOnce();
+    const plain = raw.replace(/```[\s\S]*?```/g, " code block. ").replace(/[*`#]/g, "");
+    const utterance = new SpeechSynthesisUtterance(plain);
+    utterance.lang = speechLanguage();
+    const next = () => { if (voiceMode) setTimeout(listenOnce, 400); };
+    utterance.onend = next;
+    utterance.onerror = next;
+    window.speechSynthesis.speak(utterance);
+}
+
+// --- Export, share ---
+function chatAsText(format) {
+    const conversation = getCurrentConversation();
+    if (format === "md") {
+        return "# Naveen AI chat\n\n_" + new Date().toLocaleString() + "_\n\n" +
+            conversation.map(item => "**" + item.role + ":**\n\n" + item.text).join("\n\n---\n\n") + "\n";
+    }
+    return conversation.map(item => item.role + ":\n" + item.text).join("\n\n");
+}
+
+function downloadChat(format) {
+    const type = format === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8";
+    const blob = new Blob([chatAsText(format)], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "naveen-ai-chat." + format;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    closeWorkspace();
+}
+
+function printChat() {
+    const messages = getCurrentConversation().map(item =>
+        '<div class="m"><b>' + escapeHtml(item.role) + '</b><div class="t">' +
+        (item.role === "You" ? escapeHtml(item.text) : renderMarkdown(item.text)) + "</div></div>").join("");
+    const html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Naveen AI chat</title><style>' +
+        "body{font-family:Arial,sans-serif;color:#222;margin:24px}h1{font-size:20px}" +
+        ".m{margin:14px 0;padding:10px 14px;border:1px solid #ddd;border-radius:8px;page-break-inside:avoid}" +
+        ".t{white-space:pre-wrap;margin-top:6px;line-height:1.5}pre{white-space:pre-wrap;word-break:break-word;margin:0}" +
+        ".code-block{border:1px solid #ccc;background:#f5f5f5;margin:8px 0}.code-head{background:#eee;padding:4px 8px;font-size:11px}" +
+        ".code-head button{display:none}code{font-family:monospace}" +
+        "</style></head><body><h1>Naveen AI chat</h1>" + messages + "</body></html>";
+
+    closeWorkspace();
+    const frame = document.createElement("iframe");
+    frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
+    document.body.appendChild(frame);
+    frame.contentDocument.open();
+    frame.contentDocument.write(html);
+    frame.contentDocument.close();
+    setTimeout(() => {
+        try {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        } catch (e) {
+            alert("Printing is not available in this browser.");
+        }
+        setTimeout(() => frame.remove(), 3000);
+    }, 300);
+}
+
+async function copyChat() {
+    try {
+        await navigator.clipboard.writeText(chatAsText("txt"));
+        showToast("Chat copied");
+    } catch (e) {
+        alert("Could not copy the chat.");
+    }
+    closeWorkspace();
+}
+
+async function shareChat() {
+    const text = chatAsText("txt").slice(0, 5000);
+    closeWorkspace();
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: "Naveen AI chat", text });
+        } catch (e) {
+            if (e.name !== "AbortError") showToast("Could not share this chat.");
+        }
+        return;
+    }
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast("Sharing is not supported here. Chat copied instead.");
+    } catch (e) {
+        showToast("Sharing is not supported in this browser.");
+    }
+}
+
+// --- Install app ---
+let deferredInstall = null;
+
+function isInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+}
+
+function renderInstallBox() {
+    const box = document.getElementById("installBox");
+    if (!box) return;
+    if (isInstalled()) {
+        box.innerHTML = "<p>✓ Naveen AI is installed as an app.</p>";
+    } else if (deferredInstall) {
+        box.innerHTML = '<button class="workspace-action" onclick="installApp()">⬇ Install app</button>';
+    } else {
+        box.innerHTML = "<p>To install: Chrome menu → Add to Home screen. iPhone: Safari → Share → Add to Home Screen.</p>";
+    }
+}
+
+async function installApp() {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch (e) {}
+    deferredInstall = null;
+    document.getElementById("installBar").hidden = true;
+    renderInstallBox();
+}
+
+function dismissInstall() {
+    document.getElementById("installBar").hidden = true;
+    localStorage.setItem("naveenAI_installDismissed", "1");
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstall = event;
+    if (!isInstalled() && !localStorage.getItem("naveenAI_installDismissed")) {
+        document.getElementById("installBar").hidden = false;
+    }
+    renderInstallBox();
+});
+
+window.addEventListener("appinstalled", () => {
+    deferredInstall = null;
+    document.getElementById("installBar").hidden = true;
+    showToast("Naveen AI installed!");
+});
+
+// --- Drag and drop files ---
+(function setupDragAndDrop() {
+    const main = document.querySelector(".main");
+    const hint = document.getElementById("dropHint");
+    let depth = 0;
+    const hasFiles = event => event.dataTransfer && Array.from(event.dataTransfer.types || []).includes("Files");
+
+    main.addEventListener("dragenter", event => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        depth++;
+        hint.hidden = false;
+    });
+    main.addEventListener("dragover", event => { if (hasFiles(event)) event.preventDefault(); });
+    main.addEventListener("dragleave", event => {
+        if (!hasFiles(event)) return;
+        depth = Math.max(0, depth - 1);
+        if (!depth) hint.hidden = true;
+    });
+    main.addEventListener("drop", event => {
+        if (!hasFiles(event)) return;
+        event.preventDefault();
+        depth = 0;
+        hint.hidden = true;
+        readAttachment(event.dataTransfer.files[0]);
+    });
+    // Stop the browser from opening a file dropped outside the chat area
+    window.addEventListener("dragover", event => { if (hasFiles(event)) event.preventDefault(); });
+    window.addEventListener("drop", event => { if (hasFiles(event)) event.preventDefault(); });
+})();
+
+// --- Offline ---
+function updateOnlineStatus() {
+    document.getElementById("offlineBar").hidden = navigator.onLine;
+}
+
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeWorkspace();
+});
+
 // ===== 8. Startup and event listeners =====
 
 if (localStorage.getItem("naveenAI_theme") === "light") {
@@ -1973,6 +2744,13 @@ document.querySelector(".sidebar").addEventListener("click", function(event) {
     button.appendChild(ripple);
     setTimeout(() => ripple.remove(), 650);
 });
+
+buildQuickPrompts();
+updateProfile();
+applyFontSize();
+applyAccent();
+updateOnlineStatus();
+updateScrollButton();
 
 renderRecent();
 
