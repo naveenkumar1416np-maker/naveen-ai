@@ -882,6 +882,37 @@ body.light .composer textarea::placeholder { color: #6b5c78; }
     .composer textarea { flex: 1; min-width: 0; height: 32px; min-height: 32px; padding: 6px 2px; line-height: 20px; }
     .composer .tools { display: none; }
 }
+/* ===== Message actions, code blocks, recent chats ===== */
+.msg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; white-space: normal; }
+.msg-actions button { padding: 5px 11px; font-size: 11px; color: inherit; cursor: pointer;
+    background: rgba(128,128,128,.18); border: 1px solid var(--border); border-radius: 14px; }
+.msg-actions button:hover { background: rgba(181,101,235,.3); }
+.bot-message:not(:last-child) .regen-btn { display: none; }
+.message code { padding: 1px 6px; font-size: 13px; background: rgba(0,0,0,.3); border-radius: 5px; color: #f3dcff; }
+.code-block { margin: 10px 0; overflow: hidden; background: #1a1223; border: 1px solid var(--border); border-radius: 10px; }
+.code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px;
+    font-size: 11px; color: #cdb9d9; background: rgba(255,255,255,.07); white-space: normal; }
+.code-head button { color: #f5eafa; cursor: pointer; background: none; border: none; font-size: 11px; }
+.code-block pre { margin: 0; padding: 12px; overflow-x: auto; white-space: pre; }
+.code-block code { padding: 0; font-size: 13px; line-height: 1.6; background: none; color: #f5eafa; }
+#recentList { max-height: 170px; overflow-y: auto; }
+.recent-row { display: flex; align-items: center; }
+.recent-row .recent-open { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-row .recent-del { flex: none; width: 30px; padding: 11px 0; text-align: center; opacity: .6; }
+.sidebar.collapsed #recentBox { display: none; }
+@media(max-width:650px) { #recentBox { display: none; } }
+/* ===== + attach button ===== */
+.plus-btn { flex: none; width: 37px; height: 37px; margin-right: 12px; font-size: 24px; line-height: 1; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.1); border: 1px solid var(--border); border-radius: 50%; }
+.plus-btn:hover { background: rgba(181,101,235,.35); }
+.composer-footer .tools { margin-right: auto; }
+body.light .plus-btn { color: #30223b; background: #eee4f7; }
+@media(max-width:650px) {
+    .composer { flex-wrap: wrap; }
+    .composer .attached { order: -3; flex: 0 0 100%; margin: 0 0 4px; }
+    .composer-footer { display: contents; }
+    .plus-btn { order: -1; width: 32px; height: 32px; margin-right: 0; font-size: 22px; }
+}
 </style>
 </head>
 
@@ -918,6 +949,11 @@ body.light .composer textarea::placeholder { color: #6b5c78; }
             <button onclick="showSection('Research')">⌕ <span>Research</span></button>
             <button onclick="showSection('Code Assistant')">‹/› <span>Code Assistant</span></button>
         </nav>
+
+        <div id="recentBox" hidden>
+            <p class="section-label">RECENT CHATS</p>
+            <nav class="nav" id="recentList"></nav>
+        </div>
 
         <div class="upgrade">
             <div class="crown">♛</div>
@@ -984,14 +1020,14 @@ body.light .composer textarea::placeholder { color: #6b5c78; }
 
                 <div class="composer-footer">
 
+                    <button type="button" class="plus-btn" onclick="showSection('Attach')" aria-label="Attach a file" title="Attach a file">+</button>
+
                     <div class="tools">
                         <select id="languageSelect" class="language-select" aria-label="Response language" title="Choose response language">
                             <option value="English">English</option>
                             <option value="Hindi">हिन्दी</option>
                             <option value="Tamil">தமிழ்</option>
                         </select>
-                        <button onclick="showSection('Attach')">↗ Attach</button>
-                        <span>|</span>
                         <button onclick="showSection('Settings')">☷ Settings</button>
                         <span>|</span>
                         <button onclick="showSection('Options')">▦ Options</button>
@@ -1067,73 +1103,63 @@ function escapeWorkspaceText(value) {
 }
 
 function getCurrentConversation() {
-    return Array.from(document.querySelectorAll("#messages .message:not(.pending)")).map(el => ({
+    return Array.from(document.querySelectorAll("#messages .message:not(.pending):not([data-error])")).map(el => ({
         role: el.classList.contains("user-message") ? "You" : "Naveen AI",
-        text: el.innerText
+        text: el.dataset.raw !== undefined ? el.dataset.raw : el.innerText
     }));
 }
 
 // ===== 3. Chat =====
 
-function addMessage(text, sender) {
-
-    const messages = document.getElementById("messages");
-
-    const message = document.createElement("div");
-
-    message.className = sender === "user"
-        ? "message user-message"
-        : "message bot-message";
-
-    message.textContent = text;
-
-    document.getElementById("welcome").style.display = "none";
-    document.getElementById("suggestions").style.display = "none";
-    messages.appendChild(message);
-
-    messages.scrollTop = messages.scrollHeight;
+function getDetailLevel() {
+    const level = localStorage.getItem("naveenAI_detail");
+    return ["simple", "medium", "high"].includes(level) ? level : "medium";
 }
 
-async function sendMessage() {
+function detailInstruction() {
+    return {
+        simple: "Give a simple, short answer in easy words. Use at most 3 to 4 sentences and no extra detail.",
+        medium: "Give a clear, balanced answer with the key points and a short example if useful.",
+        high: "Give a detailed, in-depth answer with step-by-step explanation, examples, and important points."
+    }[getDetailLevel()];
+}
 
+let currentChatId = null;
+let lastRequest = null;
+
+function sendMessage() {
     const input = document.getElementById("userInput");
+    const text = input.value.trim();
+    if (!text || document.getElementById("sendButton").disabled) return;
+
+    const file = attachment;
+    addMessage(file ? text + "\n📎 " + file.name : text, "user");
+    input.value = "";
+    askBackend(text, file);
+}
+
+async function askBackend(text, file) {
     const messages = document.getElementById("messages");
-    const welcome = document.getElementById("welcome");
-    const suggestions = document.getElementById("suggestions");
     const sendButton = document.getElementById("sendButton");
 
-    const text = input.value.trim();
-
-    if (!text || sendButton.disabled) return;
-
-    welcome.style.display = "none";
-    suggestions.style.display = "none";
-
-    const sentFile = attachment;
-    addMessage(sentFile ? text + "\n📎 " + sentFile.name : text, "user");
-
-    input.value = "";
+    lastRequest = { text, file };
     sendButton.disabled = true;
 
     const loading = document.createElement("div");
     loading.className = "message bot-message pending";
     loading.textContent = "Naveen AI is thinking...";
     messages.appendChild(loading);
-
     messages.scrollTop = messages.scrollHeight;
 
     try {
-
         const response = await fetch(API_URL, {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 message: "Please reply in " +
                     document.getElementById("languageSelect").value +
-                    ". Keep the answer clear and natural.\n\nUser message: " + text +
-                    (sentFile ? "\n\nAttached file (" + sentFile.name + "):\n" + sentFile.content : "")
+                    ". " + detailInstruction() + "\n\nUser message: " + text +
+                    (file ? "\n\nAttached file (" + file.name + "):\n" + file.content : "")
             })
         });
 
@@ -1143,23 +1169,226 @@ async function sendMessage() {
 
         const data = await response.json();
 
-        loading.textContent = data.reply || "No reply received.";
-        if (attachment === sentFile) removeAttachment();
+        loading.classList.remove("pending");
+        setBotContent(loading, data.reply || "No reply received.");
+        if (file && attachment === file) removeAttachment();
+        saveHistory();
 
     } catch (error) {
-
-        loading.textContent =
-            "Unable to connect to Naveen AI. The server may be starting up. Please wait a minute and try again.";
-
+        loading.dataset.error = "1";
+        loading.textContent = "Unable to connect to Naveen AI. The server may be starting up. Please wait a minute and try again.";
+        loading.appendChild(makeActions(["regen"]));
         console.error("Naveen AI Error:", error);
 
     } finally {
-
         loading.classList.remove("pending");
         sendButton.disabled = false;
         messages.scrollTop = messages.scrollHeight;
-
     }
+}
+
+function regenerate() {
+    if (document.getElementById("sendButton").disabled) return;
+    const messages = document.getElementById("messages");
+    const last = messages.lastElementChild;
+    if (!last || !last.classList.contains("bot-message")) return;
+    last.remove();
+
+    if (!lastRequest) {
+        const users = messages.querySelectorAll(".user-message");
+        const lastUser = users[users.length - 1];
+        if (!lastUser) return;
+        lastRequest = { text: (lastUser.dataset.raw || lastUser.innerText).replace(/\n📎 .*$/, ""), file: null };
+    }
+    askBackend(lastRequest.text, lastRequest.file);
+}
+
+function addMessage(text, sender) {
+    const messages = document.getElementById("messages");
+
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("suggestions").style.display = "none";
+
+    const message = document.createElement("div");
+    message.className = sender === "user" ? "message user-message" : "message bot-message";
+    message.dataset.raw = text;
+
+    if (sender === "user") message.textContent = text;
+    else setBotContent(message, text);
+
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+}
+
+// ===== Reply formatting and actions =====
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[ch]));
+}
+
+function renderMarkdown(raw) {
+    const parts = String(raw).split("```");
+    return parts.map((part, i) => {
+        if (i % 2 === 1) {
+            let lang = "code", code = part;
+            const nl = part.indexOf("\n");
+            if (nl !== -1 && /^[\w+#.-]*$/.test(part.slice(0, nl).trim())) {
+                lang = part.slice(0, nl).trim() || "code";
+                code = part.slice(nl + 1);
+            }
+            return '<div class="code-block"><div class="code-head"><span>' + escapeHtml(lang) +
+                '</span><button type="button" data-action="copy-code">Copy</button></div><pre><code>' +
+                escapeHtml(code.replace(/\n$/, "")) + "</code></pre></div>";
+        }
+        let text = escapeHtml(part);
+        if (i > 0) text = text.replace(/^\n/, "");
+        if (i < parts.length - 1) text = text.replace(/\n$/, "");
+        return text
+            .replace(/^#{1,3} (.+)$/gm, "<strong>$1</strong>")
+            .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+            .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    }).join("");
+}
+
+function makeActions(names) {
+    const labels = { copy: "📋 Copy", speak: "🔊 Listen", regen: "↻ Regenerate" };
+    const box = document.createElement("div");
+    box.className = "msg-actions";
+    names.forEach(name => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.dataset.action = name;
+        button.className = name + "-btn";
+        button.textContent = labels[name];
+        box.appendChild(button);
+    });
+    return box;
+}
+
+function setBotContent(element, raw) {
+    element.dataset.raw = raw;
+    element.innerHTML = renderMarkdown(raw);
+    element.appendChild(makeActions(["copy", "speak", "regen"]));
+}
+
+function copyText(text, button, label) {
+    const done = () => {
+        const old = button.textContent;
+        button.textContent = label || "✓ Copied";
+        setTimeout(() => { button.textContent = old; }, 1500);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, () => alert("Could not copy. Please select the text and copy it."));
+    } else {
+        const area = document.createElement("textarea");
+        area.value = text;
+        document.body.appendChild(area);
+        area.select();
+        try { document.execCommand("copy"); done(); } catch (e) { alert("Could not copy."); }
+        area.remove();
+    }
+}
+
+let speakingButton = null;
+
+function stopSpeaking() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (speakingButton) {
+        speakingButton.textContent = "🔊 Listen";
+        speakingButton = null;
+    }
+}
+
+function speakMessage(button, raw) {
+    const sameButton = speakingButton === button;
+    stopSpeaking();
+    if (sameButton) return;
+    if (!("speechSynthesis" in window)) return alert("Listening is not supported in this browser.");
+
+    const codes = { English: "en-IN", Hindi: "hi-IN", Tamil: "ta-IN" };
+    const plain = raw.replace(/```[\s\S]*?```/g, " code block. ").replace(/[*`#]/g, "");
+    const utterance = new SpeechSynthesisUtterance(plain);
+    utterance.lang = codes[document.getElementById("languageSelect").value] || "en-IN";
+    const finish = () => {
+        if (speakingButton === button) {
+            button.textContent = "🔊 Listen";
+            speakingButton = null;
+        }
+    };
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    speakingButton = button;
+    button.textContent = "⏹ Stop";
+    window.speechSynthesis.speak(utterance);
+}
+
+document.getElementById("messages").addEventListener("click", function(event) {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    const action = button.dataset.action;
+    const message = button.closest(".message");
+    if (action === "copy") copyText(message.dataset.raw || "", button);
+    else if (action === "copy-code") copyText(button.closest(".code-block").querySelector("code").textContent, button, "✓ Copied");
+    else if (action === "speak") speakMessage(button, message.dataset.raw || "");
+    else if (action === "regen") regenerate();
+});
+
+// ===== Recent chats =====
+function saveHistory() {
+    try {
+        const conversation = getCurrentConversation();
+        if (!conversation.length) return;
+        if (!currentChatId) currentChatId = "chat" + Date.now();
+        const items = getStoredList("naveenAI_history").filter(item => item.id !== currentChatId);
+        items.unshift({
+            id: currentChatId,
+            title: (conversation.find(x => x.role === "You")?.text || "Chat").slice(0, 40),
+            date: new Date().toLocaleString(),
+            conversation
+        });
+        saveStoredList("naveenAI_history", items.slice(0, 30));
+        renderRecent();
+    } catch (e) {
+        console.error("Could not save history", e);
+    }
+}
+
+function renderRecent() {
+    const list = document.getElementById("recentList");
+    const items = getStoredList("naveenAI_history");
+    list.innerHTML = "";
+    document.getElementById("recentBox").hidden = !items.length;
+    items.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "recent-row";
+        const open = document.createElement("button");
+        open.className = "recent-open";
+        open.textContent = item.title || "Chat";
+        open.title = item.date || "";
+        open.addEventListener("click", () => openHistory(item.id));
+        const del = document.createElement("button");
+        del.className = "recent-del";
+        del.textContent = "✕";
+        del.setAttribute("aria-label", "Delete chat");
+        del.addEventListener("click", () => deleteHistory(item.id));
+        row.append(open, del);
+        list.appendChild(row);
+    });
+}
+
+function openHistory(id) {
+    const item = getStoredList("naveenAI_history").find(x => x.id === id);
+    if (!item) return;
+    newChat();
+    (item.conversation || []).forEach(entry => addMessage(entry.text, entry.role === "You" ? "user" : "bot"));
+    currentChatId = id;
+}
+
+function deleteHistory(id) {
+    saveStoredList("naveenAI_history", getStoredList("naveenAI_history").filter(x => x.id !== id));
+    if (id === currentChatId) newChat();
+    renderRecent();
 }
 
 function suggest(text) {
@@ -1171,6 +1400,9 @@ function suggest(text) {
 
 function newChat() {
     removeAttachment();
+    stopSpeaking();
+    currentChatId = null;
+    lastRequest = null;
 
     document.getElementById("messages").innerHTML = "";
 
@@ -1266,9 +1498,16 @@ function showSection(section) {
           <select id="configLanguage">
             <option>English</option><option>Hindi</option><option>Tamil</option>
           </select>
+          <label for="configDetail">Reply level</label>
+          <select id="configDetail">
+            <option value="simple">Simple - short and easy</option>
+            <option value="medium">Medium - balanced</option>
+            <option value="high">High - detailed with examples</option>
+          </select>
           <button class="workspace-action" onclick="applyConfiguration()">Save settings</button>
           <p>Theme can be changed using the sun button in the top bar.</p>`),
-            void (document.getElementById("configLanguage").value = document.getElementById("languageSelect").value);
+            void (document.getElementById("configLanguage").value = document.getElementById("languageSelect").value,
+                  document.getElementById("configDetail").value = getDetailLevel());
     }
     if (section === "Export") return exportConversation();
     if (section === "Model Selection") {
@@ -1402,6 +1641,7 @@ function applyConfiguration() {
     const selected = document.getElementById("configLanguage").value;
     document.getElementById("languageSelect").value = selected;
     localStorage.setItem("naveenAI_language", selected);
+    localStorage.setItem("naveenAI_detail", document.getElementById("configDetail").value);
     closeWorkspace();
     alert("Settings saved.");
 }
@@ -1453,6 +1693,7 @@ function voiceInput() {
     recognition.onresult = function(event) {
         document.getElementById("userInput").value =
             event.results[0][0].transcript;
+        sendMessage();
     };
 
     recognition.onerror = function() {
@@ -1473,6 +1714,8 @@ document.getElementById("languageSelect").addEventListener("change", function() 
 document.getElementById("fileInput").addEventListener("change", function() {
     readAttachment(this.files[0]);
 });
+
+renderRecent();
 
 const savedLanguage = localStorage.getItem("naveenAI_language");
 
