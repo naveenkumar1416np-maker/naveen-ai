@@ -1392,8 +1392,12 @@ function getCurrentConversation() {
 
 function getDetailLevel() {
     const level = localStorage.getItem("naveenAI_detail");
-    return ["simple", "medium", "high"].includes(level) ? level : "medium";
+    return ["simple", "medium", "high"].includes(level) ? level : "simple";
 }
+
+const ACCURACY_RULE = "Be warm and friendly, like a kind and smart friend. First think carefully and double-check your answer so it is correct. " +
+    "Never guess or make up facts, names, numbers or links. If you are not sure, say so. " +
+    "Do not show your thinking steps unless the user asks for them.";
 
 function detailInstruction() {
     return {
@@ -1466,7 +1470,7 @@ async function askBackend(text, file) {
 
         const message = "Please reply in " +
             document.getElementById("languageSelect").value +
-            ". " + detailInstruction() + "\n\nUser message: " + text +
+            ". " + ACCURACY_RULE + " " + detailInstruction() + "\n\nUser message: " + text +
             (file ? "\n\nAttached file (" + file.name + "):\n" + file.content : "");
 
         const send = body => fetch(API_URL, {
