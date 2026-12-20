@@ -1163,6 +1163,13 @@ body.light .recent-search { color: #30223b; }
 .swatch.selected { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.28); }
 .workspace-panel label { display: block; margin-top: 6px; font-size: 13px; }
 .profile { cursor: pointer; }
+/* ===== Image generator ===== */
+.workspace-panel input[type="checkbox"] { width: auto; margin: 0 8px 0 0; }
+.check-row { display: flex; align-items: center; margin: 6px 0 12px; font-size: 13px; }
+.small-note { font-size: 12px; opacity: .8; }
+.image-loading { display: flex; align-items: center; gap: 6px; padding: 18px; margin-top: 12px; border: 1px dashed var(--border); border-radius: 12px; }
+.generated-image { display: block; width: 100%; height: auto; margin: 12px 0 6px; border: 1px solid var(--border); border-radius: 14px; animation: fadeIn .5s ease; }
+.workspace-action:disabled { opacity: .5; cursor: not-allowed; }
 </style>
 </head>
 
@@ -2073,6 +2080,7 @@ function showSection(section) {
     if (section === "Model Selection") {
         return openWorkspace("AI Model", `<p>Naveen AI is currently connected to its configured cloud AI backend.</p>`);
     }
+    if (section === "Image Generator") return showImageGenerator();
     const prompts = {
         "Image Generator": "Help me create a detailed image-generation prompt for this idea: ",
         "AI Presentation": "Create a clear presentation outline with slide titles and key points about: ",
@@ -2703,6 +2711,189 @@ window.addEventListener("offline", updateOnlineStatus);
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") closeWorkspace();
 });
+
+// ===== Image generator =====
+
+const IMAGE_SIZES = { square: [768, 768], wide: [1024, 576], tall: [576, 1024] };
+const IMAGE_STYLES = {
+    none: "",
+    realistic: ", ultra realistic photo, sharp focus, natural light",
+    cartoon: ", cartoon style, colorful, clean lines",
+    anime: ", anime style, detailed, vibrant colors",
+    render3d: ", 3D render, soft lighting, high detail",
+    painting: ", oil painting, rich brushstrokes",
+    logo: ", minimal flat vector logo, white background"
+};
+
+let imageBusy = false;
+let lastImageUrl = "";
+let lastImagePrompt = "";
+let lastImageSize = [768, 768];
+
+function showImageGenerator() {
+    openWorkspace("Image Generator", `
+      <p>Describe the picture you want. Tamil, Hindi or English all work.</p>
+      <textarea id="imagePrompt" rows="3" placeholder="Example: a small house on a hill at sunset"></textarea>
+      <label for="imageStyle">Style</label>
+      <select id="imageStyle">
+        <option value="none">Auto</option>
+        <option value="realistic">Realistic photo</option>
+        <option value="cartoon">Cartoon</option>
+        <option value="anime">Anime</option>
+        <option value="render3d">3D render</option>
+        <option value="painting">Painting</option>
+        <option value="logo">Logo</option>
+      </select>
+      <label for="imageSize">Size</label>
+      <select id="imageSize">
+        <option value="square">Square</option>
+        <option value="wide">Wide (landscape)</option>
+        <option value="tall">Tall (phone wallpaper)</option>
+      </select>
+      <label class="check-row"><input type="checkbox" id="imageImprove" checked> ✨ Improve my idea with AI (also translates to English)</label>
+      <button class="workspace-action" id="imageGoBtn" onclick="generateImage()">🎨 Generate image</button>
+      <div id="imageResult"></div>
+      <p class="small-note">Images are made by the free Pollinations service. Your prompt is sent to them, and the images can be seen by others. It can be slow or busy sometimes.</p>`);
+}
+
+async function improveImagePrompt(text) {
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                message: "Convert this idea into one detailed English prompt for an AI image generator " +
+                    "(subject, setting, colors, lighting, mood). Reply with ONLY the prompt in one line, " +
+                    "under 60 words, with no quotes and no extra text.\n\nUser message: " + text
+            })
+        });
+        if (!response.ok) return text;
+        const data = await response.json();
+        const clean = String(data.reply || "").replace(/["“”\n\r]+/g, " ").replace(/^prompt:\s*/i, "").trim();
+        return clean && clean.length < 500 ? clean : text;
+    } catch (e) {
+        return text;
+    }
+}
+
+function loadImage(url) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        const timer = setTimeout(() => reject(new Error("timeout")), 90000);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); reject(new Error("failed")); };
+        img.src = url;
+    });
+}
+
+async function renderImage(prompt, size) {
+    const seed = Math.floor(Math.random() * 1000000);
+    const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+        "?width=" + size[0] + "&height=" + size[1] + "&seed=" + seed;
+    const img = await loadImage(url);
+
+    lastImageUrl = url;
+    lastImagePrompt = prompt;
+    lastImageSize = size;
+
+    const result = document.getElementById("imageResult");
+    if (!result) return;
+    result.innerHTML = "";
+    img.className = "generated-image";
+    img.alt = "Generated image";
+    const caption = document.createElement("p");
+    caption.className = "small-note";
+    caption.textContent = "Prompt used: " + prompt;
+    const actions = document.createElement("div");
+    actions.className = "workspace-actions";
+    actions.innerHTML =
+        '<button class="workspace-action" onclick="downloadImage()">⬇ Download</button>' +
+        '<button class="workspace-action" onclick="anotherImage()">🔄 Another version</button>' +
+        '<button class="workspace-action" onclick="copyImagePrompt()">📋 Copy prompt</button>';
+    result.append(img, caption, actions);
+}
+
+function showImageLoading(text) {
+    const result = document.getElementById("imageResult");
+    if (result) result.innerHTML = '<div class="image-loading">' + text +
+        '<span class="dots"><i></i><i></i><i></i></span></div>';
+}
+
+function showImageError() {
+    const result = document.getElementById("imageResult");
+    if (result) result.innerHTML = '<div class="workspace-empty">Could not create the image. The free service may be busy ' +
+        '(it allows about one image every 15 seconds). Please wait a little and try again.</div>';
+}
+
+async function generateImage() {
+    if (imageBusy) return;
+    const raw = document.getElementById("imagePrompt").value.trim();
+    if (!raw) return alert("Describe the picture first.");
+
+    const style = document.getElementById("imageStyle").value;
+    const size = IMAGE_SIZES[document.getElementById("imageSize").value] || IMAGE_SIZES.square;
+    const improve = document.getElementById("imageImprove").checked;
+
+    imageBusy = true;
+    const button = document.getElementById("imageGoBtn");
+    button.disabled = true;
+    try {
+        let prompt = raw;
+        if (improve) {
+            showImageLoading("Improving your idea");
+            prompt = await improveImagePrompt(raw);
+        }
+        showImageLoading("Creating your image. This can take 10 to 30 seconds");
+        await renderImage(prompt + (IMAGE_STYLES[style] || ""), size);
+    } catch (e) {
+        console.error("Image error:", e);
+        showImageError();
+    } finally {
+        imageBusy = false;
+        button.disabled = false;
+    }
+}
+
+async function anotherImage() {
+    if (imageBusy || !lastImagePrompt) return;
+    imageBusy = true;
+    try {
+        showImageLoading("Creating another version");
+        await renderImage(lastImagePrompt, lastImageSize);
+    } catch (e) {
+        console.error("Image error:", e);
+        showImageError();
+    } finally {
+        imageBusy = false;
+    }
+}
+
+async function downloadImage() {
+    try {
+        const response = await fetch(lastImageUrl);
+        if (!response.ok) throw new Error("download failed");
+        const blob = await response.blob();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "naveen-ai-image.jpg";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch (e) {
+        window.open(lastImageUrl, "_blank", "noopener");
+        showToast("Press and hold the image to save it.");
+    }
+}
+
+async function copyImagePrompt() {
+    try {
+        await navigator.clipboard.writeText(lastImagePrompt);
+        showToast("Prompt copied");
+    } catch (e) {
+        alert("Could not copy the prompt.");
+    }
+}
 
 // ===== 8. Startup and event listeners =====
 
