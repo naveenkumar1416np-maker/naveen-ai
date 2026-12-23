@@ -1170,6 +1170,9 @@ body.light .recent-search { color: #30223b; }
 .image-loading { display: flex; align-items: center; gap: 6px; padding: 18px; margin-top: 12px; border: 1px dashed var(--border); border-radius: 12px; }
 .generated-image { display: block; width: 100%; height: auto; margin: 12px 0 6px; border: 1px solid var(--border); border-radius: 14px; animation: fadeIn .5s ease; }
 .workspace-action:disabled { opacity: .5; cursor: not-allowed; }
+/* Hide scrollbars everywhere (scrolling still works) */
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
 </style>
 </head>
 
@@ -2753,7 +2756,7 @@ function showImageGenerator() {
       <label class="check-row"><input type="checkbox" id="imageImprove" checked> ✨ Improve my idea with AI (also translates to English)</label>
       <button class="workspace-action" id="imageGoBtn" onclick="generateImage()">🎨 Generate image</button>
       <div id="imageResult"></div>
-      <p class="small-note">Images are made by the free Pollinations service. Your prompt is sent to them, and the images can be seen by others. It can be slow or busy sometimes.</p>`);
+      <p class="small-note">Images are made by the Pollinations service through Naveen AI. Your prompt is sent to them, and images can be seen by others, so do not type private things. It can take 10 to 30 seconds.</p>`);
 }
 
 async function improveImagePrompt(text) {
@@ -2788,9 +2791,17 @@ function loadImage(url) {
 
 async function renderImage(prompt, size) {
     const seed = Math.floor(Math.random() * 1000000);
-    const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
-        "?width=" + size[0] + "&height=" + size[1] + "&seed=" + seed;
-    const img = await loadImage(url);
+    const query = "width=" + size[0] + "&height=" + size[1] + "&seed=" + seed;
+    const backendUrl = API_URL.replace(/\/api\/chat$/, "") + "/api/image?prompt=" + encodeURIComponent(prompt) + "&" + query;
+    const freeUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?" + query;
+    let url = backendUrl;
+    let img;
+    try {
+        img = await loadImage(backendUrl);
+    } catch (e) {
+        url = freeUrl;
+        img = await loadImage(freeUrl);
+    }
 
     lastImageUrl = url;
     lastImagePrompt = prompt;
